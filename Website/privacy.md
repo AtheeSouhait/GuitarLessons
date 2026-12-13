@@ -1,0 +1,51 @@
+# Privacy policy
+
+**Guitar Lessons · Created by Eran Shir · Preview policy · 13 December 2026**
+
+This policy describes the local website preview and the Mac development build. Eran Shir does not run a central server for your lesson library. The features you choose determine which other services or people receive information.
+
+## Your choices and responsibilities
+
+Guitar Lessons is provided **as is**. You decide which files to use, which services to contact and what to share. Check that you have permission to process and disclose other people's information. Remove personal details from lesson names, text, screenshots and support requests before you share them.
+
+To the fullest extent the law permits, Eran Shir and the contributors accept no responsibility for users' misuse of the app or disclosures other people make independently. See the [terms and limits of liability](/terms/). This policy does not waive your privacy rights or any legal duties that apply to Eran Shir.
+
+## Website and offline practice
+
+The local server receives page and file requests. The web player loads the study from that server and generates sound in your browser. The site has no analytics, advertising, microphone access or sign-up form. Your browser can keep history, cached content and downloads.
+
+You can play First Light and portable lessons on your Mac without an account or an OpenAI key. Leave Community off to avoid background peer connections. Following external links takes you to services with their own privacy policies.
+
+## What stays on your Mac
+
+The app stores lessons, edits, file locations, job progress, playback settings, usage estimates and optional tab indexes locally. A saved OpenAI key goes in macOS Keychain. Remove it in Settings to stop the app from using that saved key. This does not revoke the key with OpenAI or erase past requests.
+
+Your original recordings and Guitar Pro files stay where you put them. Remove a tab folder in the app to stop using its index. The app can keep musical hints in existing lessons. Local lessons and settings can remain after you remove the app. Back up the files you need before removing local data. **Library → Show Lesson Files** opens your saved lesson folder.
+
+## Recording services
+
+**Look up title** sends the supplied link to YouTube or Spotify. You can enter a title yourself. Opening a YouTube lesson connects to YouTube's embedded player. The service receives the video identifier and connection information, including your network address. See [Google's privacy policy](https://policies.google.com/privacy) and [Spotify's privacy policy](https://www.spotify.com/legal/privacy-policy/).
+
+The development build can download temporary media for analysis. It removes the job folder after completion, failure or cancellation and checks for abandoned files later. A lesson can retain the video identifier, waveform summary, transcription, costs and tips. Partial analysis results can remain on disk for a retry.
+
+## Optional OpenAI requests
+
+For full analysis, the app can send the audio, selected video frames, song details and musical hints from a matching tab to OpenAI. Coaching and corrections can send your instructions, tab and excerpts of local media. On a local tab miss, the optional web search sends the title and artist to OpenAI for research. Turn off web hints before submission to skip this search.
+
+The app requests that OpenAI skip response storage. Other retention can apply, including abuse monitoring. Read [OpenAI's data controls](https://developers.openai.com/api/docs/guides/your-data) for details. Once a request leaves the Mac, stopping the job cannot recall the data.
+
+## Files and Community
+
+Portable files include the title, artist, musical labels and timing. You can choose to include section names and practice notes. Review all text before sharing.
+
+Community and volunteer storage start off. If you join, other computers can see network addresses and infer recording interests. The app can reconnect at launch or wake. A publication includes your alias, public key, video identifier, signed score and practice notes. Other people can link editions signed with the same key.
+
+Leave Community to stop future peer connections. Set volunteer storage to zero to clear cached editions. Withdrawing a publication stops local distribution of that edition. It cannot remove copies held by other people. Read the [Community guide](/community/) before publishing.
+
+## Support and privacy requests
+
+[GitHub Issues](https://github.com/eranshir/GuitarLessons/issues) is public. GitHub receives your account information and anything you post there. See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Other people can copy public posts. Never post keys, private recordings, personal details or confidential complaints.
+
+For private test support, contact Eran Shir through your invitation. He uses the contact information and details you provide to investigate and respond. The preview has no fixed deletion schedule for correspondence. Messages can remain in the support conversation and with the messaging provider. You can request deletion.
+
+Use that private channel to ask about access, correction or deletion of information Eran Shir holds, or to withdraw consent where applicable. He cannot directly access files stored only on your Mac. You can also contact the service that received your data or a relevant privacy authority. The private test is for adults. Keep children's information out of test materials.

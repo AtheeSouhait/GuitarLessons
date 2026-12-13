@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "title": "Open E",
+  "artist": "",
+  "score": {
+    "tuning": [
+      "E",
+      "B",
+      "G",
+      "D",
+      "A",
+      "E"
+    ],
+    "duration": 2,
+    "capo": 0,
+    "delay": 0,
+    "sync": [],
+    "events": [
+      {
+        "time": 0,
+        "duration": 1,
+        "bar": 1,
+        "notes": [
+          {
+            "string": 1,
+            "fret": 0,
+            "tech": ""
+          }
+        ]
+      }
+    ],
+    "tips": [
+      {
+        "time": 0,
+        "headline": "First note",
+        "body": "Pick the high E.",
+        "chord": ""
+      }
+    ],
+    "sections": [
+      {
+        "time": 0,
+        "name": "Start"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+<section class="hero">
+  <div class="intro">
+    <p class="eyebrow">Practice on Mac</p>
+    <h1>Learn a song<br><em>one bar at a time.</em></h1>
+    <p class="lede">Hear the tab. See where to put your fingers. Slow down a tricky change and play it until it feels right.</p>
+    <!-- MAC_DOWNLOAD -->
+    <a class="sample" href="/first-light.glesson" download>Download the First Light lesson <span aria-hidden="true">↓</span></a>
+  </div>
+  <div class="stage">
+    <div class="player" id="demo" aria-label="First Light practice player" role="region">
+      <div class="row">
+        <div><small>Fingerpicking study</small><h2>First Light</h2></div>
+        <span id="counter">Bar 1 of 8</span>
+      </div>
+      <div class="row legend"><strong id="shape">Am</strong><span><i></i>Pick <i></i>Hold</span></div>
+      <svg id="neck" viewBox="0 0 450 182" role="img" aria-label="Guitar fretboard"></svg>
+      <div class="bars" aria-label="Go to bar" role="group"></div>
+      <div class="controls">
+        <button id="play" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L18 10 4 18Z"/></svg><span>Play study</span></button>
+        <button id="repeat" aria-pressed="false">Loop bar</button>
+        <select aria-label="Playback speed" id="tempo"><option value="1">80 bpm</option><option value=".75">60 bpm</option><option value=".5">40 bpm</option></select>
+      </div>
+      <p id="cue" role="status">Loading the study…</p>
+    </div>
+  </div>
+</section>
+<section class="steps" id="practice">
+  <div class="row"><h2>Try the first change</h2><a href="/support/">Using the Mac app ↗</a></div>
+  <div class="guide">
+    <div><small>01 &nbsp; / &nbsp; Listen</small><h3>Find the pulse</h3><p>Press Play study. Listen for the low A. Your thumb starts each group of four notes.</p></div>
+    <div><small>02 &nbsp; / &nbsp; Hold</small><h3>Keep the shape</h3><p>Hold the violet notes. Pick the gold string. A zero means you play an open string.</p></div>
+    <div><small>03 &nbsp; / &nbsp; Change</small><h3>Move from Am to C</h3><p>Keep your index finger on the second string. Move your ring finger to fret three on the fifth string.</p></div>
+  </div>
+</section>
+<section class="more"><h2>Keep practising on your Mac</h2>
+<p>Open the sample from the File menu. Step through notes, edit the tab, or loop a section. The sample works offline without an account.</p>
+<p>Optional analysis uses your OpenAI key. OpenAI charges separately for that use. The web player makes no analysis requests.</p>
+<a href="/developers/lessons/v1/">Explore the lesson file format →</a></section>
+<script src="/player.js" defer></script>

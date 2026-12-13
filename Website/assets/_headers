@@ -1,0 +1,12 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+  Permissions-Policy: microphone=(), camera=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+/first-light.glesson
+  Content-Type: application/json
+  Content-Disposition: attachment; filename="first-light.glesson"
+/minimal.glesson
+  Content-Type: application/json
+  Content-Disposition: attachment; filename="minimal.glesson"

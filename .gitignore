@@ -1,0 +1,58 @@
+# macOS, Swift and Xcode
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+
+# Local configuration
+.env
+.env.*
+!.env.example
+*.local.xcconfig
+
+# Private library and local databases
+LocalData/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.gp[345678]
+LocalTabs.jsonl
+*.gp
+*.gpx
+*.ptb
+
+# Local recordings
+*.mp3
+*.m4a
+*.wav
+*.aif
+*.aiff
+*.flac
+*.mp4
+*.mov
+*.webm
+*.mkv
+
+__pycache__/
+
+Tools/Catalog/node_modules/
+.wrangler/
+
+# Local credentials, build assets and distribution files
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.dmg
+*.app/
+*.sf2
+*.mlpackage/
+*.mlmodelc/
+*.jsonl

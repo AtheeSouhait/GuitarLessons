@@ -1,0 +1,1 @@
+{"name":"guitar-lessons-network","version":"1.0.0","private":true,"engines":{"node":">=22"},"dependencies":{"hyperdht":"6.37.0","hyperswarm":"4.17.2"}}
