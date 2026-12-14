@@ -2,6 +2,12 @@
 
 A native Mac practice player for learning a particular recording. Start with a YouTube link or a local recording. A Guitar Pro file is optional. The app builds a lesson with time-linked tablature, a fretboard, section markers and short practice cues.
 
+**Guitar Lessons in action · 14 seconds**
+
+https://github.com/user-attachments/assets/85e7e00d-a5c0-496e-9be5-c01a4c8dc358
+
+*Watch [Alisa Gladyseva play Spanish Romance](https://commons.wikimedia.org/wiki/File:Alisa_Gladyseva-Romanza_Espa%C3%B1ola.ogv), then follow the same passage on the fretboard.*
+
 Created by **Eran Shir**. This repository contains the source for the development build. To build from a fresh checkout, [supply a guitar SoundFont](#build-on-a-mac). To try the web study, see [Website preview](#website-preview).
 
 ## License and responsibility
