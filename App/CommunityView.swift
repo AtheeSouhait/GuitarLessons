@@ -182,7 +182,7 @@ struct CommunityView: View {
     .sheet(item: $report) { item in
       VStack(alignment: .leading, spacing: 14) {
         Text("Report a lesson").font(.title2.bold())
-        Text("Copy the public identifiers below. Send them with a description to your test organizer. Only use GitHub for public software issues. Do not include personal information or the original recording.")
+        Text("Copy the public identifiers below. Email them with a description to support@guitar-lessons.studio. Only use GitHub for public software issues. Do not include personal information or the original recording.")
           .fixedSize(horizontal: false, vertical: true)
         let details = "Edition " + item.id + "\nAuthor key " + item.key
         Text(details).textSelection(.enabled).font(.system(.caption, design: .monospaced))

@@ -8,13 +8,15 @@ https://github.com/user-attachments/assets/85e7e00d-a5c0-496e-9be5-c01a4c8dc358
 
 *Watch [Alisa Gladyseva play Spanish Romance](https://commons.wikimedia.org/wiki/File:Alisa_Gladyseva-Romanza_Espa%C3%B1ola.ogv), then follow the same passage on the fretboard.*
 
+[Download for Mac](https://guitar-lessons.studio/) · [Installation and support](https://guitar-lessons.studio/support/)
+
 Created by **Eran Shir**. This repository contains the source for the development build. To build from a fresh checkout, [supply a guitar SoundFont](#build-on-a-mac). To preview the website, see [Website preview](#website-preview).
 
 ## License and responsibility
 
 The original source, website, documentation and original example lessons are available under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution, including the Swift adaptations of [Basic Pitch](https://github.com/spotify/basic-pitch). Dependencies and separately supplied assets retain their own licenses. This repository contains no personal tab collection, Composer database, sound bank, model weights, commercial recordings or private lessons.
 
-Guitar Lessons is provided **AS IS**, without warranties, subject to applicable law. You are responsible for your use, including permissions to download, process and distribute content, any third-party fees and what you share. See sections 7 and 8 of the license. The [website terms](Website/terms.md) and [privacy policy](Website/privacy.md) describe the preview. They do not restrict rights under the open-source license.
+Guitar Lessons is provided **AS IS**, without warranties, subject to applicable law. You are responsible for your use, including permissions to download, process and distribute content, any third-party fees and what you share. See sections 7 and 8 of the license. The [website terms](Website/terms.md) and [privacy policy](Website/privacy.md) describe the website and the Mac app. They do not restrict rights under the open-source license.
 
 Report reproducible bugs and feature requests in [GitHub Issues](https://github.com/eranshir/GuitarLessons/issues). Issues are public. Remove private information and never post keys, recordings or private lessons.
 

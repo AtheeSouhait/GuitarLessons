@@ -1,8 +1,8 @@
 # Terms of service
 
-**Guitar Lessons · Created by Eran Shir · Preview terms · 13 December 2026**
+**Guitar Lessons · Created by Eran Shir · 14 December 2026**
 
-These terms describe the website, the Mac preview and any support spaces that Eran Shir operates for Guitar Lessons. Read them before you download the app, connect a service or share a lesson. See the [privacy policy](/privacy/) for information about data use.
+These terms describe the website, the Mac app and any support spaces that Eran Shir operates for Guitar Lessons. Read them before you download the app, connect a service or share a lesson. See the [privacy policy](/privacy/) for information about data use.
 
 ## Software license
 
@@ -28,7 +28,7 @@ Follow the [Community rules](/community/). Do not upload private data without co
 
 **To the fullest extent permitted by applicable law, Eran Shir and the contributors provide Guitar Lessons, the website, examples and support “AS IS” and “AS AVAILABLE”. You use them at your own risk.**
 
-They make no express or implied warranties, including warranties of title, non-infringement, merchantability or fitness for a particular purpose. They do not guarantee accuracy, security, uninterrupted access, compatibility, data recovery, continued support or any particular result. Preview features may change or stop working.
+They make no express or implied warranties, including warranties of title, non-infringement, merchantability or fitness for a particular purpose. They do not guarantee accuracy, security, uninterrupted access, compatibility, data recovery, continued support or any particular result. Features may change or stop working.
 
 ## Limits of liability
 
@@ -42,4 +42,4 @@ These limits apply only where the law allows them. They do not exclude any right
 
 You can stop using the app and leave Community at any time. Withdraw local publications first if you want to stop offering them. Eran Shir may restrict access to spaces he manages to address misuse. This does not revoke your open-source license.
 
-Use [Support](/support/) for bug reports. For privacy, rights complaints or review of a moderation decision during the private test, contact Eran Shir through your invitation. Do not post confidential details in a public issue.
+Use [Support](/support/) for bug reports. For privacy requests, rights complaints or a review of a moderation decision, email Eran Shir at [support@guitar-lessons.studio](mailto:support@guitar-lessons.studio). Do not post confidential details in a public issue.

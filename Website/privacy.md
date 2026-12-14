@@ -1,8 +1,8 @@
 # Privacy policy
 
-**Guitar Lessons · Created by Eran Shir · Preview policy · 14 December 2026**
+**Guitar Lessons · Created by Eran Shir · 14 December 2026**
 
-This policy describes the local website preview and the Mac app. Eran Shir does not run a central server for your lesson library. The features you choose determine which other services or people receive information.
+This policy describes guitar-lessons.studio and the Mac app. Eran Shir does not run a central server for your lesson library. The features you choose determine which other services or people receive information.
 
 ## Your choices and responsibilities
 
@@ -20,7 +20,7 @@ Eran Shir uses daily totals to see how often people watch the film and request t
 
 The browser skips these events when it detects Global Privacy Control or Do Not Track. The standalone offline preview sends no events. The server counts full installer responses separately, including direct requests. It cannot tell whether you saved the file or installed the app.
 
-The counters retain only a day, a category and a total. They keep no individual event history, IP addresses, page addresses, song names, keys or lesson data. Daily totals remain available until the operator removes them. The local preview stores totals on the development Mac. On a hosted site the hosting provider also handles network details, including IP addresses, to deliver and protect the site.
+The counters retain only a day, a category and a total. They keep no individual event history, IP addresses, page addresses, song names, keys or lesson data. Daily totals remain available until the operator removes them. Cloudflare hosts this website and stores the totals. It processes network details, including IP addresses, to deliver and protect the site. The site retrieves the installer from GitHub through Cloudflare.
 
 ## Offline lessons
 
@@ -56,6 +56,8 @@ Leave Community to stop future peer connections. Set volunteer storage to zero t
 
 [GitHub Issues](https://github.com/eranshir/GuitarLessons/issues) is public. GitHub receives your account information and anything you post there. See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Other people can copy public posts. Never post keys, private recordings, personal details or confidential complaints.
 
-For private test support, contact Eran Shir through your invitation. He uses the contact information and details you provide to investigate and respond. The preview has no fixed deletion schedule for correspondence. Messages can remain in the support conversation and with the messaging provider. You can request deletion.
+The Telegram group is optional. Other group members can see and copy what you share. Keep private information out of the group.
 
-Use that private channel to ask about access, correction or deletion of information Eran Shir holds, or to withdraw consent where applicable. He cannot directly access files stored only on your Mac. You can also contact the service that received your data or a relevant privacy authority. The private test is for adults. Keep children's information out of test materials.
+For private support, email Eran Shir at [support@guitar-lessons.studio](mailto:support@guitar-lessons.studio). Cloudflare forwards these messages to his Gmail account. He uses the contact information and details you provide to investigate and respond. There is no fixed deletion schedule for correspondence. Messages can remain in the support conversation and with the messaging provider. You can request deletion.
+
+Use that private channel to ask about access, correction or deletion of information Eran Shir holds, or to withdraw consent where applicable. He cannot directly access files stored only on your Mac. You can also contact the service that received your data or a relevant privacy authority. Keep children's personal information out of support requests.

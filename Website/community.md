@@ -20,6 +20,6 @@ Withdraw an edition to stop offering it from your Mac. Other peers can keep it. 
 
 Open **Lesson options** and choose **Block author** to hide an author on this Mac. You can unblock an author later. Blocking does not remove lessons from other computers.
 
-Choose **Report lesson** and **Copy identifiers**. During the private test, send the edition identifier, author key, reason and relevant rights information to your test organizer. Do not send the recording or your key. Use the same channel to request a review. There is no network-wide removal service.
+Choose **Report lesson** and **Copy identifiers**. Send the edition identifier, public author key, reason and relevant rights information to [support@guitar-lessons.studio](mailto:support@guitar-lessons.studio). Do not send the recording or your key. Use the same channel to request a review. There is no network-wide removal service.
 
 [Read the Community protocol](/developers/protocol/v1/)

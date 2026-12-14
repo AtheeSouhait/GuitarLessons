@@ -4,6 +4,8 @@
 
 <!-- RUNTIME -->
 
+[Third-party notices and source files](https://github.com/eranshir/GuitarLessons/releases/tag/v0.17)
+
 ## Create your first lesson
 
 Open **Settings** and save your OpenAI API key. Start a new lesson and paste a YouTube link or select a local clip you have permission to use. Select Astra analysis. Check the estimated time in the queue. Longer recordings can take more time. Review the tab and correct any errors before you share it.
