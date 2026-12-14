@@ -1,6 +1,6 @@
 # Guitar Lessons
 
-A native Mac practice player for learning a particular recording. Start with a YouTube link or a local recording. A Guitar Pro file is optional. The app builds a lesson with time-linked tablature, a fretboard, section markers and short practice cues.
+A free, open source Mac practice player for learning a particular recording. Start with a YouTube link or a local recording. A Guitar Pro file is optional. The app builds a lesson with time-linked tablature, a fretboard, section markers and short practice cues.
 
 **Guitar Lessons in action · 14 seconds**
 
@@ -8,7 +8,7 @@ https://github.com/user-attachments/assets/85e7e00d-a5c0-496e-9be5-c01a4c8dc358
 
 *Watch [Alisa Gladyseva play Spanish Romance](https://commons.wikimedia.org/wiki/File:Alisa_Gladyseva-Romanza_Espa%C3%B1ola.ogv), then follow the same passage on the fretboard.*
 
-Created by **Eran Shir**. This repository contains the source for the development build. To build from a fresh checkout, [supply a guitar SoundFont](#build-on-a-mac). To try the web study, see [Website preview](#website-preview).
+Created by **Eran Shir**. This repository contains the source for the development build. To build from a fresh checkout, [supply a guitar SoundFont](#build-on-a-mac). To preview the website, see [Website preview](#website-preview).
 
 ## License and responsibility
 
@@ -32,17 +32,19 @@ Choose **File → Open Lesson File** (Command-O) to import a .glesson file into 
 
 ## Website preview
 
-Run the following commands at the repository root with Python 3.11 or later, jsonschema 4, OpenSSL 3, Pandoc 3.8 or later and Wrangler 4 installed. The checks compare the original study, sample files and a signed test edition. Use a matching zlib for exact gzip reproduction. The [header configuration](https://developers.cloudflare.com/workers/static-assets/headers/) applies to the local static site. Only serve the generated build/Website folder.
+Run the following commands at the repository root with Python 3.11 or later, jsonschema 4, OpenSSL 3, Pandoc 3.8 or later and Wrangler 4 installed. The checks compare the original study, sample files and a signed test edition. Use a matching zlib for exact gzip reproduction. The [header configuration](https://developers.cloudflare.com/workers/static-assets/headers/) applies to the local static site. Serve the generated build/Website folder through the local Worker for [private website statistics](Website/REPORT.md).
 
 ~~~sh
 python3 Website/check.py
 python3 Website/build.py
-WRANGLER_SEND_METRICS=false wrangler dev --local --ip 127.0.0.1 --port 8798 --config Website/wrangler.jsonc
+WRANGLER_SEND_METRICS=false wrangler dev --local --ip 127.0.0.1 --port 8799 --var LOCAL_REPORT:1 --config Website/wrangler.jsonc
 ~~~
+
+The homepage includes the 14-second film and links to the Mac app, Community and developer documentation. The film uses an excerpt of [Alisa Gladyseva’s performance](https://commons.wikimedia.org/wiki/File:Alisa_Gladyseva-Romanza_Espa%C3%B1ola.ogv). The student scene is illustrative. The browser loads the film when you select **Watch the film**.
 
 To add the private **Download for Mac** button on this Apple silicon Mac, run `./build.sh` and then `python3 Website/build.py --local-app`. The script checks both Mac binaries, creates a disk image and includes its checksum. The image contains the local development app. It lacks Apple notarization and the external analysis tools. Keep this build on the loopback server. Run `python3 Website/build.py` without the flag to remove development downloads from the site before preparing a public build.
 
-The site has a playable sample and draft policy pages. Keep this preview local. It has no public installer. Confirm the publisher, contact channels, rights, terms, privacy and launch configuration before publication.
+See the [direct download instructions](Release/README.md) for the notarized build. The site has a film, example files and draft policy pages. The public domain is closed. Confirm the publisher, contact channels, rights, terms, privacy and launch configuration before publication.
 
 ## Start with a YouTube link
 
@@ -67,7 +69,7 @@ Astra can infer several plausible fingerings for the same sound. The labels **vi
 
 For a YouTube lesson, the app loads the [official YouTube player](https://developers.google.com/youtube/iframe_api_reference) in a nonpersistent Mac web view. Opening a lesson connects to YouTube. Playback starts on request. The tab, hand guide and practice cues follow the player clock. You can seek, loop and select a speed supported by the player. A stream can buffer. Timing can vary near jumps. Use **Tab only** to practise offline. If YouTube blocks playback, choose **Retry YouTube** or **Open on YouTube**. The external browser cannot synchronize the tab.
 
-The development build uses yt-dlp separately for analysis. It ignores playlists and browser cookies. It stores temporary media under the app's TemporaryMedia folder. After a job succeeds, fails or stops, the app removes that job's folder. It checks for abandoned jobs on launch and before the next download. Lessons retain the video ID, waveform summary, tab and coaching data. Local file imports keep their original paths. The app leaves the files you supply untouched.
+Both the development build and the direct download use yt-dlp for temporary analysis. It ignores playlists and browser cookies. It stores temporary media under the app's TemporaryMedia folder. After a job succeeds, fails or stops, the app removes that job's folder. It checks for abandoned jobs on launch and before the next download. Lessons retain the video ID, waveform summary, tab and coaching data. Local file imports keep their original paths. The app leaves the files you supply untouched.
 
 Use only recordings you have permission to download, analyze and send. Temporary storage does not grant permission under the [YouTube terms](https://www.youtube.com/static?template=terms) or [developer policies](https://developers.google.com/youtube/terms/developer-policies). Review this analysis path before distribution.
 

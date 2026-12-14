@@ -42,3 +42,51 @@ def package(build):
         size = f"{image.stat().st_size / 1_000_000:.1f} MB"
         image.replace(build / filename)
     return dict(filename=filename, version=version, size=size, minimum=minimum, sha256=digest)
+
+
+def verify_release(image):
+    """Only offer the verified app from the expected Apple developer team."""
+    image = image.resolve(strict=True)
+    name = image.name
+    match = re.fullmatch(r"Guitar-Lessons-(\d+(?:\.\d+)+)-arm64\.dmg", name)
+    if not match:
+        raise ValueError("Expected a versioned Apple silicon installer")
+    with image.open('rb') as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if image.with_suffix('.dmg.sha256').read_text().strip() != f"{digest}  {name}":
+        raise ValueError("Wrong release checksum")
+
+    def run(*cmd):
+        subprocess.run(cmd, check=True)
+
+    def signed(path):
+        run("codesign", "--verify", "--deep", "--strict", path)
+        signature = subprocess.run(["codesign", "-dvvv", path], check=True, capture_output=True, text=True).stderr
+        if not all(field in signature for field in ("TeamIdentifier=W62GK4TDP3", "Authority=Developer ID Application:", "Timestamp=")):
+            raise ValueError("Expected a timestamped Guitar Lessons Developer ID signature")
+
+    signed(image)
+    run("xcrun", "stapler", "validate", image)
+    run("spctl", "--assess", "--type", "open", "--context", "context:primary-signature", "-vv", image)
+    run("hdiutil", "verify", "-quiet", image)
+    with tempfile.TemporaryDirectory() as folder:
+        mount = Path(folder) / "volume"
+        mount.mkdir()
+        run("hdiutil", "attach", "-quiet", "-readonly", "-nobrowse", "-mountpoint", mount, image)
+        try:
+            app = mount / "Guitar Lessons.app"
+            signed(app)
+            run("spctl", "--assess", "--type", "execute", "-vv", app)
+            data = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+            minimum = data["LSMinimumSystemVersion"]
+            if (data["CFBundleIdentifier"] != "com.eranshir.GuitarLessons" or
+                    data["CFBundleShortVersionString"] != match[1] or not data.get("GLBundledRuntime")
+                    or not re.fullmatch(r"\d+(\.\d+)+", minimum)):
+                raise ValueError("Unexpected app in disk image")
+            release = Path(__file__).resolve().parents[1] / "Release"
+            run("python3", release / "check.py", app)
+            run("python3", release / "audit.py", app)
+        finally:
+            run("hdiutil", "detach", "-quiet", mount)
+    return dict(filename=name, version=match[1], size=f"{image.stat().st_size / 1_000_000:.1f} MB",
+                minimum=minimum, sha256=digest)

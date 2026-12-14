@@ -32,7 +32,7 @@ A connection can advertise 2,048 entries in its initial catalogue. Search a vide
 
 Generate a local Ed25519 author key pair on first publication. This key stays separate from the temporary transport key. Only the public part goes on the network. A signature identifies the signing key. It cannot establish a person's identity, ownership or transcription accuracy.
 
-Use compact ECMAScript JSON.stringify encoding, UTF-8 and the field order below. Optional absent fields are omitted. Numbers must be finite. No metadata goes in gzip headers. Compress the score with gzip at the Node.js default settings. The reference implementation checks for a byte-identical re-encoding, so use the same compression implementation for interoperability. Limit the uncompressed score to 4 MiB and the compressed score to 1 MiB.
+Use compact ECMAScript JSON.stringify encoding, UTF-8 and the field order below. Optional absent fields are omitted. Numbers must be finite. No metadata goes in gzip headers. Use gzip with the v1 reference encoder (pako 2.1.0, level 6, OS byte 19). The reference implementation checks for a byte-identical re-encoding, so use the same compression implementation for interoperability. Limit the uncompressed score to 4 MiB and the compressed score to 1 MiB.
 
 * Score fields in order are `duration, tuning, capo, events, sections, tips, sync, delay`. Tuning runs high to low. Each sync pair maps score time to recording time. Times and delay use seconds.
 * Event fields are `time, duration, bar, chord, notes, attack?, evidence?`. A note has `string, fret, tech, finger?, pick?`. String numbers start at one. Frets are relative to the capo. A section has `time, name`. A tip has `time, headline, body, chord`.
@@ -49,7 +49,7 @@ Use the signed First Light test packet in `Website/assets/edition.json` for offl
 * Uncompressed size is 11032 bytes. Compressed size is 1120 bytes.
 * Recording topic in hex is `dcc1953a55e07c920f70d957291c191788091f34e880d9634509ccba6c67a112`.
 
-Decode the packet, verify its signature and compare its score to the portable First Light example by field value. Do not compare the JSON key order of the portable file. Only the network encoding fixes that order. For gzip use the reference Node.js zlib defaults with no timestamp or optional fields. A different compressor can produce valid gzip bytes that version 1 rejects. Test exact bytes before advertising compatibility.
+Decode the packet, verify its signature and compare its score to the portable First Light example by field value. Do not compare the JSON key order of the portable file. Only the network encoding fixes that order. Use the reference gzip encoder with a zero timestamp and no optional fields. A different compressor can produce valid gzip bytes that version 1 rejects. Test exact bytes before advertising compatibility.
 
 ## Availability and limits
 

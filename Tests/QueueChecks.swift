@@ -7,6 +7,18 @@ import Foundation
       print(result ? "PASS" : "FAIL", label)
       if !result { exit(1) }
     }
+    for page in PolicyPanel.Page.allCases {
+      let sections = page.sections
+      check(sections.first == "# " + page.title && sections.count > 5,
+            "Read the bundled " + page.title)
+      let base = URL(string: "https://guitar-lessons.studio/")!
+      for paragraph in sections {
+        let text = try AttributedString(markdown: paragraph, baseURL: base)
+        for run in text.runs {
+          if let link = run.link { check(link.scheme == "https", "Resolve policy link over HTTPS") }
+        }
+      }
+    }
     let st = Studio()
     let queue = st.queue
     let link = "https://youtu.be/one_Song-01"

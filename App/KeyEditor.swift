@@ -80,6 +80,7 @@ struct KeyEditor: View {
 struct SettingsPanel: View {
   @EnvironmentObject var st: Studio
   @StateObject private var entry = KeyEntry()
+  @State private var policies = false
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       Text("Settings").font(.title.bold())
@@ -90,12 +91,14 @@ struct SettingsPanel: View {
       }
       KeyEditor(entry: entry)
       Text(
-        "Ask Astra uses this key for all passages and full lessons. You can create a local lesson without a key."
+        "Guitar Lessons is free and open source. OpenAI charges separately for Astra. You can play and edit lessons without a key."
       )
       .foregroundStyle(Color.dim).fixedSize(horizontal: false, vertical: true)
       Divider()
       TabFolderSettings()
       HStack {
+        Button("Privacy, Terms and Community") { policies = true }
+          .buttonStyle(.link).sheet(isPresented: $policies) { PolicyPanel() }
         Spacer()
         Button("Done") { st.panel = nil }.keyboardShortcut(.cancelAction)
       }

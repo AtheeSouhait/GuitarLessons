@@ -1,39 +1,68 @@
-<section class="hero">
-  <div class="intro">
-    <p class="eyebrow">Practice on Mac</p>
-    <h1>Learn a song<br><em>one bar at a time.</em></h1>
-    <p class="lede">Hear the tab. See where to put your fingers. Slow down a tricky change and play it until it feels right.</p>
-    <!-- MAC_DOWNLOAD -->
-    <a class="sample" href="/first-light.glesson" download>Download the First Light lesson <span aria-hidden="true">↓</span></a>
-  </div>
-  <div class="stage">
-    <div class="player" id="demo" aria-label="First Light practice player" role="region">
-      <div class="row">
-        <div><small>Fingerpicking study</small><h2>First Light</h2></div>
-        <span id="counter">Bar 1 of 8</span>
-      </div>
-      <div class="row legend"><strong id="shape">Am</strong><span><i></i>Pick <i></i>Hold</span></div>
-      <svg id="neck" viewBox="0 0 450 182" role="img" aria-label="Guitar fretboard"></svg>
-      <div class="bars" aria-label="Go to bar" role="group"></div>
-      <div class="controls">
-        <button id="play" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L18 10 4 18Z"/></svg><span>Play study</span></button>
-        <button id="repeat" aria-pressed="false">Loop bar</button>
-        <select aria-label="Playback speed" id="tempo"><option value="1">80 bpm</option><option value=".75">60 bpm</option><option value=".5">40 bpm</option></select>
-      </div>
-      <p id="cue" role="status">Loading the study…</p>
+<section class="hero" aria-labelledby="headline">
+  <img class="backdrop" src="/guitar.webp" alt="" fetchpriority="high">
+  <div class="wrap">
+    <div class="eyebrow"><svg viewBox="0 0 36 22" aria-hidden="true"><path d="M2 10v3m5-7v11m5-15v18m5-13v8m5-11v14m5-10v7m5-5v3"/></svg>Powered by Astra 6.3</div>
+    <h1 id="headline">Turn a song into<br><em>a guitar lesson.</em></h1>
+    <p class="lede">Choose a clip of a song you love. Astra 6.3 turns it into a full lesson on your Mac with synced tabs, fingering and picking patterns.</p>
+    <div class="actions">
+      <!-- MAC_DOWNLOAD -->
+      <button type="button" id="watch-film" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg>Watch the film <time datetime="PT14.4S">0:14</time>
+      </button>
     </div>
+    <!-- MAC_DETAILS -->
   </div>
 </section>
-<section class="steps" id="practice">
-  <div class="row"><h2>Try the first change</h2><a href="/support/">Using the Mac app ↗</a></div>
-  <div class="guide">
-    <div><small>01 &nbsp; / &nbsp; Listen</small><h3>Find the pulse</h3><p>Press Play study. Listen for the low A. Your thumb starts each group of four notes.</p></div>
-    <div><small>02 &nbsp; / &nbsp; Hold</small><h3>Keep the shape</h3><p>Hold the violet notes. Pick the gold string. A zero means you play an open string.</p></div>
-    <div><small>03 &nbsp; / &nbsp; Change</small><h3>Move from Am to C</h3><p>Keep your index finger on the second string. Move your ring finger to fret three on the fifth string.</p></div>
+<dialog id="cinema" aria-label="Guitar Lessons film">
+  <div class="film-top"><span>Guitar Lessons <span> / &nbsp; Spanish Romance · Alisa Gladyseva</span></span><button type="button" id="close-film" autofocus aria-label="Close film">×</button></div>
+  <video controls playsinline preload="none" poster="/film.jpg" src="/film.mp4" aria-label="A performance becomes a timed guitar lesson. A guitarist follows the lesson at home. Instrumental music only."><a href="/film.mp4">Watch the film</a></video>
+  <div class="after-film" hidden>
+    <h2>Which song will you play?</h2>
+    <!-- MAC_DOWNLOAD -->
+    <button type="button" id="replay">Watch again</button>
+  </div>
+</dialog>
+<section class="wrap features" aria-label="About Guitar Lessons">
+  <article>
+    <svg class="glyph" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 15v6m5-12v18m6-23v28m6-21v14m6-18v22m5-14v6"/></svg>
+    <h2>Make your own lessons</h2>
+    <p>Paste a YouTube link or open a recording. Follow the fretboard and loop the parts you want to master.</p>
+    <a href="#how">How it works <span aria-hidden="true">↓</span></a>
+  </article>
+  <article id="home-community">
+    <svg class="glyph" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="11" r="5.2"/><path d="M8.5 30v-2a9.5 8 0 0 1 19 0v2M7.5 7a4.6 4.6 0 0 0 0 9M28.5 7a4.6 4.6 0 0 1 0 9M2 28v-2a7 7 0 0 1 5-6m27 8v-2a7 7 0 0 0-5-6"/></svg>
+    <h2>Learn from each other</h2>
+    <p><a href="/community/">Share lessons in the app</a> or chat with other guitarists about the songs you’re learning.</p>
+    <!-- TELEGRAM -->
+  </article>
+  <article>
+    <svg class="glyph" viewBox="0 0 36 36" aria-hidden="true"><path d="m10 10-8 8 8 8m16-16 8 8-8 8M21.5 5l-7 26"/></svg>
+    <h2>Free and open source</h2>
+    <p>Get the code on GitHub. Build your own tools with the open <a href="/developers/lessons/v1/">lesson format</a> and <a href="/developers/protocol/v1/">peer protocol</a>.</p>
+    <a href="https://github.com/eranshir/GuitarLessons" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span></a>
+  </article>
+</section>
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="copy">
+      <div class="eyebrow">How it works</div>
+      <h2>From the first listen<br>to <em>playing along.</em></h2>
+      <ol>
+        <li><h3>Choose your song</h3><p>Paste a YouTube link or open a recording on your Mac. You can start without a tab.</p></li>
+        <li><h3>Let Astra 6.3 write the lesson</h3><p>Follow the tab as it plays. See which fingers to use, which notes to hold and when to pick or strum.</p></li>
+        <li><h3>Work on the tricky parts</h3><p>Slow down a passage and loop it. Hear the tab on its own. Edit a note or tell Astra what sounds wrong.</p></li>
+      </ol>
+    </div>
+    <button class="screen" type="button" aria-haspopup="dialog" aria-label="Watch the Mac app in the film">
+      <img src="/lesson-view.jpg" loading="lazy" width="1440" height="810" alt="The Mac app shows the performance, hand position, tab and playback controls.">
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg>See it in action</span>
+    </button>
   </div>
 </section>
-<section class="more"><h2>Keep practising on your Mac</h2>
-<p>Open the sample from the File menu. Step through notes, edit the tab, or loop a section. The sample works offline without an account.</p>
-<p>Optional analysis uses your OpenAI key. OpenAI charges separately for that use. The web player makes no analysis requests.</p>
-<a href="/developers/lessons/v1/">Explore the lesson file format →</a></section>
-<script src="/player.js" defer></script>
+<section class="closing wrap">
+  <h2>What do you want to <em>play?</em></h2>
+  <p>Start learning guitar on your Mac with Astra 6.3.</p>
+  <!-- MAC_DOWNLOAD -->
+  <!-- MAC_DETAILS -->
+  <p class="requirements">Guitar Lessons is free. Use your own OpenAI API key for Astra. OpenAI bills you separately.<br>Open shared lesson files and play them offline without a key. <a href="/support/">Setup guide</a></p>
+</section>

@@ -3,6 +3,7 @@ import SwiftUI
 
 @main struct GuitarLessons: App {
   @StateObject var studio = Studio()
+  @Environment(\.openWindow) private var openWindow
   var body: some Scene {
     Window("Guitar Lessons", id: "studio") {
       Group {
@@ -36,6 +37,8 @@ import SwiftUI
       CommandGroup(replacing: .help) {
         Button("Welcome to Guitar Lessons…") { studio.showWelcome() }
           .disabled(studio.panel != nil || studio.welcoming)
+        Divider()
+        Button("Privacy, Terms and Community…") { openWindow(id: "policies") }
       }
       CommandGroup(replacing: .appSettings) {
         Button("Settings…") {
@@ -76,6 +79,9 @@ import SwiftUI
           studio.welcoming || studio.creating || studio.panel != nil || studio.lesson == nil)
       }
     }
+    Window("Privacy, Terms and Community", id: "policies") {
+      PolicyPanel().preferredColorScheme(.dark)
+    }.defaultSize(width: 640, height: 580)
   }
 }
 struct SmallLabel: View {

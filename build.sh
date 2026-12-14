@@ -1,18 +1,30 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-runtime="$HOME/Library/Application Support/GuitarLessons/runtime"
-if [ ! -x "$runtime/bin/python" ]; then
-    uv venv --python 3.12 "$runtime"
+mode="${1:-development}"
+if [ "$mode" = --distribution ]; then
+    dest="build/distribution/Guitar Lessons.app"
+    if [ -e "$dest" ]; then
+        echo "Use a fresh build/distribution directory." >&2
+        exit 1
+    fi
+elif [ "$mode" = development ]; then
+    runtime="$HOME/Library/Application Support/GuitarLessons/runtime"
+    if [ ! -x "$runtime/bin/python" ]; then
+        uv venv --python 3.12 "$runtime"
+    fi
+    uv pip install --python "$runtime/bin/python" "pyguitarpro==0.11" "numpy==2.5.5" "yt-dlp[default]==2026.12.6"
+    command -v ffmpeg >/dev/null
+    command -v ffprobe >/dev/null
+    command -v deno >/dev/null
+    dest="build/Guitar Lessons.app"
+else
+    echo "Usage: $0 [--distribution]" >&2
+    exit 1
 fi
-uv pip install --python "$runtime/bin/python" "pyguitarpro==0.11" "numpy==2.5.5" "yt-dlp[default]==2026.12.6"
-command -v ffmpeg >/dev/null
-command -v ffprobe >/dev/null
-command -v deno >/dev/null
-dest="build/Guitar Lessons.app"
 mkdir -p "$dest/Contents/MacOS" "$dest/Contents/Resources" build/AppIcon.iconset
 bundle="$dest/Contents/Resources"
-cp LICENSE NOTICE "$bundle/"
+cp LICENSE NOTICE Website/{privacy,terms,community}.md "$bundle/"
 cp Tools/{lesson,coach,youtube,rhythm,astra,usage,tab_hints,tab_library,analysis_time,passages}.py "$bundle/"
 # Remove the previous edition from incremental development builds.
 rm -f "$bundle/Tabs.sqlite" "$bundle/Library licenses.txt" "$dest/Contents/MacOS/TabLibrary"
@@ -49,7 +61,7 @@ cat > "$dest/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.17</string>
-<key>CFBundleVersion</key><string>18</string>
+<key>CFBundleVersion</key><string>19</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

@@ -94,6 +94,16 @@ enum Worker {
     for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(
       "GuitarLessons")
   static let lessons = root.appendingPathComponent("Lessons")
+  // Distribution builds must never run code from Homebrew or a user-writable virtual environment.
+  static var tools: URL? {
+    guard Bundle.main.object(forInfoDictionaryKey: "GLBundledRuntime") as? Bool == true else { return nil }
+    return Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/Runtime/bin")
+  }
+  static var environment: [String: String] {
+    let path = tools.map { $0.path + ":/usr/bin:/bin" } ?? "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+    return ["HOME": NSHomeDirectory(), "PATH": path, "LANG": "en_US.UTF-8",
+            "SSL_CERT_FILE": "/etc/ssl/cert.pem", "PYTHONNOUSERSITE": "1", "NODE_OPTIONS": "--jitless"]
+  }
   static func run<T: Decodable>(
     _ request: [String: Any], as: T.Type, process: Process = Process(),
     progress: (@MainActor @Sendable (String) -> Void)? = nil,
@@ -105,7 +115,7 @@ enum Worker {
       let input = Pipe()
       let output = Pipe()
       let err = Pipe()
-      task.executableURL = root.appendingPathComponent("runtime/bin/python")
+      task.executableURL = tools?.appendingPathComponent("python3.12") ?? root.appendingPathComponent("runtime/bin/python")
       guard let script = Bundle.main.url(forResource: "lesson", withExtension: "py") else {
         throw CocoaError(.fileNoSuchFile)
       }
@@ -113,10 +123,8 @@ enum Worker {
       task.standardInput = input
       task.standardOutput = output
       task.standardError = err
-      task.environment = [
-        "HOME": NSHomeDirectory(), "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
-        "LANG": "en_US.UTF-8",
-      ]
+      task.environment = environment
+      task.currentDirectoryURL = script.deletingLastPathComponent()
       try task.run()
       try input.fileHandleForWriting.write(contentsOf: data)
       try input.fileHandleForWriting.close()

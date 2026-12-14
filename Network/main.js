@@ -12,6 +12,8 @@ input.on('line', line => {
       case 'limit': return peer.limit(m.mb)
       case 'search': return peer.search(m.video)
       case 'publish': return peer.publish(m.lesson)
+      case 'block': return peer.setBlocked(m.key, true)
+      case 'unblock': return peer.setBlocked(m.key, false)
       case 'withdraw': return peer.withdraw(m.id)
       case 'get': return peer.request(m.id)
       case 'refresh': return peer.catalog.refresh({ limit: 12 }).catch(() => peer.error('Discovery failed. Check your connection.'))

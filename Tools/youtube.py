@@ -64,6 +64,8 @@ def download(identifier, folder):
         "yt_dlp",
         "--ignore-config",
         "--no-plugin-dirs",
+        # Node ships with the Mac package. Development also supports Deno.
+        "--js-runtimes", "node",
         "--no-remote-components",
         "--no-cache-dir",
         "--no-playlist",

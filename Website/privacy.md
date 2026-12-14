@@ -1,8 +1,8 @@
 # Privacy policy
 
-**Guitar Lessons · Created by Eran Shir · Preview policy · 13 December 2026**
+**Guitar Lessons · Created by Eran Shir · Preview policy · 14 December 2026**
 
-This policy describes the local website preview and the Mac development build. Eran Shir does not run a central server for your lesson library. The features you choose determine which other services or people receive information.
+This policy describes the local website preview and the Mac app. Eran Shir does not run a central server for your lesson library. The features you choose determine which other services or people receive information.
 
 ## Your choices and responsibilities
 
@@ -12,7 +12,17 @@ To the fullest extent the law permits, Eran Shir and the contributors accept no 
 
 ## Website and offline practice
 
-The local server receives page and file requests. The web player loads the study from that server and generates sound in your browser. The site has no analytics, advertising, microphone access or sign-up form. Your browser can keep history, cached content and downloads.
+The website receives page and file requests. The site serves the film directly when you choose to watch it. The site has no advertising, microphone access or sign-up form. Your browser can keep history, cached content and downloads.
+
+## Website statistics
+
+Eran Shir uses daily totals to see how often people watch the film and request the app. The browser sends fixed event names to this website for a homepage view, film start or finish and Mac download click. It also counts clicks after starting the film and after reaching the end on the same page. Each action counts at most once per page load. This uses no cookies, tracking pixels, persistent identifiers or local storage.
+
+The browser skips these events when it detects Global Privacy Control or Do Not Track. The standalone offline preview sends no events. The server counts full installer responses separately, including direct requests. It cannot tell whether you saved the file or installed the app.
+
+The counters retain only a day, a category and a total. They keep no individual event history, IP addresses, page addresses, song names, keys or lesson data. Daily totals remain available until the operator removes them. The local preview stores totals on the development Mac. On a hosted site the hosting provider also handles network details, including IP addresses, to deliver and protect the site.
+
+## Offline lessons
 
 You can play First Light and portable lessons on your Mac without an account or an OpenAI key. Leave Community off to avoid background peer connections. Following external links takes you to services with their own privacy policies.
 
@@ -26,7 +36,7 @@ Your original recordings and Guitar Pro files stay where you put them. Remove a 
 
 **Look up title** sends the supplied link to YouTube or Spotify. You can enter a title yourself. Opening a YouTube lesson connects to YouTube's embedded player. The service receives the video identifier and connection information, including your network address. See [Google's privacy policy](https://policies.google.com/privacy) and [Spotify's privacy policy](https://www.spotify.com/legal/privacy-policy/).
 
-The development build can download temporary media for analysis. It removes the job folder after completion, failure or cancellation and checks for abandoned files later. A lesson can retain the video identifier, waveform summary, transcription, costs and tips. Partial analysis results can remain on disk for a retry.
+When you ask for analysis of a YouTube link, the app downloads a temporary copy of the recording on your Mac. It removes the job folder after completion, failure or cancellation and checks for abandoned files later. A lesson can retain the video identifier, waveform summary, transcription, costs and tips. Partial analysis results can remain on disk for a retry.
 
 ## Optional OpenAI requests
 

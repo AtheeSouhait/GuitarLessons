@@ -1,0 +1,12 @@
+{
+  "name": "guitar-lessons-studio",
+  "main": "./closed.js",
+  "compatibility_date": "2025-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {"enabled": false},
+  "routes": [
+    {"pattern": "guitar-lessons.studio", "custom_domain": true},
+    {"pattern": "www.guitar-lessons.studio", "custom_domain": true}
+  ]
+}

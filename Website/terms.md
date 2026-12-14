@@ -6,6 +6,8 @@ These terms describe the website, the Mac preview and any support spaces that Er
 
 ## Software license
 
+Guitar Lessons is free and open source. There is no app subscription. OpenAI bills your account separately when you use Astra.
+
 The [Apache License 2.0](https://github.com/eranshir/GuitarLessons/blob/main/LICENSE) governs the project's original source code, documentation and examples. Sections 7 and 8 address warranties and liability. These terms do not change your rights under that license. Third-party software, models, sound banks, recordings and tabs have their own terms. The software license gives you no rights to another person's music or data.
 
 ## You are responsible for how you use the app

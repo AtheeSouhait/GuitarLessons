@@ -21,6 +21,7 @@ struct PublicScore: Codable {
 struct PeerMessage: Decodable {
   let type: String
   var items: [PublicHead]?
+  var blocked: [String]?
   var peers, used: Int?
   var head: PublicHead?
   var score: PublicScore?
@@ -49,6 +50,7 @@ extension Lesson {
 
 @MainActor final class Community: ObservableObject {
   @Published private(set) var items = [PublicHead]()
+  @Published private(set) var blocked = [String]()
   @Published private(set) var peers = 0
   @Published private(set) var used = 0
   @Published var message = ""
@@ -82,19 +84,20 @@ extension Lesson {
     let downstream = Pipe()
     let upstream = Pipe()
     guard
-      let node = ["/opt/homebrew/bin/node", "/usr/local/bin/node"].first(
-        where: FileManager.default.isExecutableFile),
+      let node = (Worker.tools.map { [$0.appendingPathComponent("node").path] }
+        ?? ["/opt/homebrew/bin/node", "/usr/local/bin/node"]).first(where: FileManager.default.isExecutableFile),
       let resources = Bundle.main.resourceURL
     else {
-      message = "Install Node.js 22 or later with Homebrew to use Community."
+      message = Worker.tools == nil ? "Install Node.js 22 or later with Homebrew to use Community." : "The Community helper is missing. Reinstall Guitar Lessons."
       return
     }
     task.executableURL = URL(fileURLWithPath: node)
-    task.arguments = [
+    task.arguments = (Worker.tools == nil ? [] : ["--jitless"]) + [
       resources.appendingPathComponent("Network/main.js").path,
       Worker.root.appendingPathComponent("Community").path,
     ]
-    task.environment = ["HOME": NSHomeDirectory(), "PATH": "/usr/bin:/bin"]
+    task.environment = Worker.environment
+    task.currentDirectoryURL = resources
     task.standardInput = upstream
     task.standardOutput = downstream
     task.standardError = FileHandle.nullDevice
@@ -179,6 +182,7 @@ extension Lesson {
     switch m.type {
     case "state":
       connected = true
+      blocked = m.blocked ?? []
       items = m.items ?? []
       peers = m.peers ?? 0
       used = m.used ?? 0

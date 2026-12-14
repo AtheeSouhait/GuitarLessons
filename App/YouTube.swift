@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct NewLessonPanel: View {
   @EnvironmentObject var queue: LessonQueue
@@ -17,22 +18,25 @@ struct NewLessonPanel: View {
         }
         Text(d.title).foregroundStyle(Color.gold).lineLimit(2)
         Text(
-          d.streamID == nil
+          d.streamID == nil && !d.localMedia.isEmpty
             ? "Use the saved recording to create a separate Astra lesson."
-            : "Astra needs a new temporary download. The app deletes it after analysis.")
+            : (d.streamID != nil
+              ? "Astra needs a new temporary download. The app deletes it after analysis."
+              : "Choose a recording you have permission to analyze."))
         SongPanel(link: $link, detailed: true, existing: d, key: entry)
       } else {
         HStack {
           Picker("Source", selection: Binding(get: { source }, set: { chosenSource = $0 })) {
             Text("YouTube · Astra").tag(0)
             Text("YouTube · Local").tag(1)
+            Text("File · Astra").tag(3)
             Text("Local file").tag(2)
           }.pickerStyle(.segmented).labelsHidden().disabled(busy)
         }
         if source == 2 {
           ImportPanel(busy: $busy)
         } else {
-          SongPanel(link: $link, detailed: source == 0, existing: nil, key: entry)
+          SongPanel(link: $link, detailed: source != 1, existing: nil, key: entry, useFile: source == 3).id(source)
         }
       }
     }.textFieldStyle(.roundedBorder)
@@ -46,8 +50,31 @@ struct SongPanel: View {
   let detailed: Bool
   let existing: Lesson?
   @ObservedObject var key: KeyEntry
+  var useFile = false
   @State private var rhythm = true
   @State private var problem = ""
+  @State private var recording: URL?
+  @State private var song = ""
+  @State private var artist = ""
+  private var needsFile: Bool {
+    if let existing {
+      return existing.streamID == nil && existing.localMedia.isEmpty
+    }
+    return useFile
+  }
+  private func pickRecording() {
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = [.audio, .movie]
+    panel.allowsMultipleSelection = false
+    panel.begin { response in
+      guard response == .OK, let file = panel.url else { return }
+      recording = file
+      song = existing?.title ?? file.deletingPathExtension().lastPathComponent
+      artist = existing?.artist ?? ""
+      selection = nil
+      problem = ""
+    }
+  }
   @State private var webHints = true
   @ObservedObject private var tabs = TabFolders.shared
   @State private var libraryHints = true
@@ -58,9 +85,24 @@ struct SongPanel: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       VStack(alignment: .leading, spacing: 10) {
-        if existing == nil {
+        if needsFile {
+          HStack {
+            Button("Choose recording…") { pickRecording() }
+            Text(recording?.lastPathComponent ?? "Audio or video · Up to 15 minutes").lineLimit(1)
+          }
+          if recording != nil {
+            HStack {
+              TextField("Song title", text: $song)
+              TextField("Artist", text: $artist)
+            }
+            Text("Check the title and artist before using search.").font(.caption).foregroundStyle(Color.dim)
+          }
+        } else if existing == nil {
           TextField("Paste a YouTube video link", text: $link).controlSize(.large)
             .focused($focused).onAppear { focused = true }
+          if let id = Community.video(link), let saved = studio.library.first(where: { $0.streamID == id }) {
+            Button("Open saved lesson · " + saved.title) { studio.open(saved); queue.hide() }
+          }
           CommunityHint(network: studio.community, link: link)
           Text(
             "Use only videos you have permission to download and analyze. The app deletes the temporary file after analysis. Playback streams from YouTube. Limit 15 minutes and 250 MB."
@@ -125,7 +167,7 @@ struct SongPanel: View {
         Button(detailed ? "Queue with Astra" : "Add to queue") { submit() }
           .buttonStyle(Chip(solid: true))
           .disabled(
-            (existing == nil && link.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            (needsFile ? (recording == nil || song.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) : (existing == nil && link.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
               || (detailed && (!key.ready || (libraryHints && tabs.busy))))
       }
     }.onChange(of: detailed) { _, _ in problem = "" }
@@ -151,7 +193,12 @@ struct SongPanel: View {
       libraryHints: detailed && libraryHints,
       libraryID: detailed && libraryHints ? selection?.id : nil)
     if input.libraryID != nil { input.track = selection?.track ?? -1 }
-    if let d = existing {
+    if needsFile {
+      guard let recording else { return }
+      input.media = recording.path
+      input.title = song
+      input.artist = artist
+    } else if let d = existing {
       input.media = d.localMedia
       input.link = d.streamID == nil ? "" : d.recordingLink
       input.title = d.title
@@ -166,6 +213,7 @@ struct SongPanel: View {
     do {
       let temporary = detailed && !key.saved ? try key.valueForRequest() : nil
       if queue.submit(input, key: temporary) {
+        recording = nil
         key.reset()
         selection = nil
         if existing == nil { link = "" }

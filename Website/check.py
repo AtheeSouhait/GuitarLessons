@@ -1,6 +1,7 @@
 """Local-only tests for the two public fixtures. Requires Python 3.11+ and jsonschema 4."""
 import base64
 import hashlib
+from html.parser import HTMLParser
 import shutil
 import sys
 import json
@@ -14,7 +15,31 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "Website" / "assets"
 
 
+class InviteLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.invites = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'a' and 'telegram' in attrs.get('class', '').split():
+            self.invites.append(attrs)
+
+
 class WebsiteTests(unittest.TestCase):
+    def check_invites(self, out):
+        for page in ('index.html', 'community/index.html', 'support/index.html'):
+            content = (out / page).read_text()
+            self.assertNotIn('<!-- TELEGRAM -->', content)
+            links = InviteLinks()
+            links.feed(content)
+            self.assertEqual(len(links.invites), 1, page)
+            link = links.invites[0]
+            self.assertEqual(link['href'], 'https://t.me/+XlhBFs3GJyk5NmM0')
+            self.assertEqual(link['target'], '_blank')
+            self.assertTrue({'noopener', 'noreferrer'} <= set(link['rel'].split()))
+        self.assertIn('mailto:support@guitar-lessons.studio', (out / 'support/index.html').read_text())
+
     def test_navigation_and_private_download(self):
         # Work on a copy so running tests cannot replace a live local download.
         with tempfile.TemporaryDirectory() as tmp:
@@ -34,11 +59,36 @@ class WebsiteTests(unittest.TestCase):
                 "minimum='14.0', sha256='test')\n"
             )
             subprocess.run([sys.executable, builder, "--local-app"], check=True)
+            self.check_invites(out)
             self.assertIn(f'href="/{filename}" download>Download for Mac', (out / "index.html").read_text())
+            self.assertEqual((out / "index.html").read_text().count('href="/' + filename + '" download'), 3)
             self.assertEqual((out / filename).read_bytes(), b"fixture")
             self.assertIn(f"/{filename}", (out / "_headers").read_text())
             self.assertIn('id="install"', (out / "support/index.html").read_text())
+            (root / "film.mp4").write_bytes(b"preview")
+            (root / "film.jpg").write_bytes(b"poster")
+            subprocess.run([sys.executable, builder, "--local-film", root], check=True)
+            self.assertEqual((out / "film.mp4").read_bytes(), b"preview")
+            self.assertIn('id="cinema"', (out / "index.html").read_text())
+            self.assertIn('src="/metrics.js"', (out / "index.html").read_text())
             subprocess.run([sys.executable, builder], check=True)
+            self.check_invites(out)
+            home = (out / "index.html").read_text()
+            for name in ("film.mp4", "film.jpg", "film.css", "film.js", "guitar.webp", "lesson-view.jpg"):
+                self.assertEqual((out / name).read_bytes(), (ASSETS / name).read_bytes())
+                self.assertIn('"/' + name + '"', home)
+            self.assertIn('id="cinema"', home)
+            self.assertIn('preload="none"', home)
+            self.assertNotIn('player.js', home)
+            self.assertNotIn('id="practice"', home)
+            self.assertIn('target="_blank" rel="noopener noreferrer">View on GitHub', home)
+            self.assertIn("Astra 6.3", home)
+            self.assertIn("Free and open source", home)
+            self.assertIn("Build for Mac on GitHub", home)
+            self.assertIn('id="how"', home)
+            self.assertNotIn('<!-- MAC_', home)
+            self.assertIn('src="/metrics.js"', home)
+            self.assertIn('/spanish-romance.glesson', (out / "_headers").read_text())
             self.assertFalse(list(out.glob("*.dmg*")))
             for page in out.rglob("*.html"):
                 text = page.read_text()
@@ -51,7 +101,7 @@ class WebsiteTests(unittest.TestCase):
                 self.assertIn('src="/navigation.js"', text)
 
     def test_examples(self):
-        for name in ("first-light.glesson", "minimal.glesson"):
+        for name in ("first-light.glesson", "minimal.glesson", "spanish-romance.glesson"):
             result = subprocess.run(["python3", "validate.py", name], cwd=ASSETS, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
         with tempfile.TemporaryDirectory() as directory:

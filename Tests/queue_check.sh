@@ -6,9 +6,10 @@ testdir=$(mktemp -d "$PWD/build/queue.XXXXXX")
 echo "Test directory: $testdir"
 cp Website/assets/first-light.glesson "$testdir/reference.glesson"
 cp App/*.swift "$testdir/"
-cp Tests/QueueChecks.swift "$testdir/"
+cp Tests/QueueChecks.swift Website/{privacy,terms,community}.md "$testdir/"
 cd "$testdir"
 mkdir -p "Queue Test.app/Contents/"{MacOS,Resources}
+cp *.md "Queue Test.app/Contents/Resources/"
 ln -s "$HOME/Library/Application Support/GuitarLessons/runtime" runtime
 python3 - <<'PY'
 from pathlib import Path

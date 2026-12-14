@@ -10,3 +10,6 @@
 /minimal.glesson
   Content-Type: application/json
   Content-Disposition: attachment; filename="minimal.glesson"
+/spanish-romance.glesson
+  Content-Type: application/json
+  Content-Disposition: attachment; filename="spanish-romance.glesson"

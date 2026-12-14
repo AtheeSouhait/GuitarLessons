@@ -111,3 +111,31 @@ test('The website packet has the original score and a valid v1 signature', () =>
     assert.ok(spec.includes(expected))
   }
 })
+
+
+test('Local author blocks survive restart, evict cached scores and reject new offers', async t => {
+  const dir = folder(t)
+  const edition = publish(example, folder(t))
+  const { key, id } = edition.head
+  const receiver = new Peer(dir)
+  receiver.closed = true // Test packet processing without opening a network.
+  receiver.library.store(edition, 'cache', 100000, () => 0)
+  const socket = {}
+  receiver.peers.set(socket, new Map([[id, edition.head]]))
+  receiver.requests.set(id, { socket, user: true })
+  receiver.setBlocked(key, true)
+  assert.equal(receiver.library.used, 0)
+  assert(!receiver.requests.has(id) && !receiver.offers().has(id))
+  const fresh = new Peer(dir)
+  fresh.peers.set(socket, new Map())
+  fresh.receive(socket, { offers: [edition.head] })
+  assert(!fresh.offers().has(id))
+  fresh.closed = true
+  fresh.setBlocked(key, false)
+  const restored = new Peer(dir)
+  restored.peers.set(socket, new Map())
+  restored.receive(socket, { offers: [edition.head] })
+  assert(restored.offers().has(id))
+  await fresh.close()
+  await restored.close()
+})

@@ -35,6 +35,8 @@ LocalTabs.jsonl
 *.aiff
 *.flac
 *.mp4
+# Only the finished homepage film belongs in the website source.
+!/Website/assets/film.mp4
 *.mov
 *.webm
 *.mkv
@@ -56,3 +58,7 @@ Tools/Catalog/node_modules/
 *.mlpackage/
 *.mlmodelc/
 *.jsonl
+
+# Local Worker secrets
+.dev.vars
+.dev.vars.*

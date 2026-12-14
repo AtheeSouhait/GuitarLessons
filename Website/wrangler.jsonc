@@ -1,5 +1,13 @@
 {
   "name": "guitar-lessons-preview",
+  "main": "./worker.js",
   "compatibility_date": "2025-06-01",
-  "assets": { "directory": "../build/Website", "not_found_handling": "404-page" }
+  "assets": {
+    "directory": "../build/Website",
+    "binding": "ASSETS",
+    "run_worker_first": ["/_event", "/_stats", "/film.mp4", "/Guitar-Lessons-*"],
+    "not_found_handling": "404-page"
+  },
+  "durable_objects": {"bindings": [{"name": "TOTALS", "class_name": "DailyTotals"}]},
+  "migrations": [{"tag": "website-v1", "new_sqlite_classes": ["DailyTotals"]}]
 }

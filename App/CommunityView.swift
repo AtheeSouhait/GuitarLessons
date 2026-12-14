@@ -29,6 +29,8 @@ struct CommunityView: View {
   @State private var publishedOnly = false
   @State private var publishing = false
   @State private var withdraw: PublicHead?
+  @State private var block: PublicHead?
+  @State private var report: PublicHead?
   @State private var level = "All levels"
   private var results: [PublicHead] {
     let video = Community.video(network.query)
@@ -105,6 +107,16 @@ struct CommunityView: View {
             ForEach(["All levels", "Beginner", "Intermediate", "Advanced"], id: \.self) { Text($0) }
           }.labelsHidden().frame(width: 120).disabled(publishedOnly)
           Toggle("My publications", isOn: $publishedOnly)
+          if !network.blocked.isEmpty {
+            Menu("Blocked") {
+              ForEach(network.blocked, id: \.self) { key in
+                Button("Unblock " + String(key.prefix(12))) {
+                  network.send(["action": "unblock", "key": key])
+                  network.message = "Unblocked. Reconnect to see older offers."
+                }
+              }
+            }.fixedSize()
+          }
         }
         let matches = results
         if matches.isEmpty {
@@ -136,6 +148,11 @@ struct CommunityView: View {
                   if h.kind == "published" {
                     Button("Stop sharing") { withdraw = h }
                   } else {
+                    Menu {
+                      Button("Report lesson…") { report = h }
+                      Button("Block author…", role: .destructive) { block = h }
+                    } label: { Image(systemName: "ellipsis.circle") }
+                      .menuStyle(.borderlessButton).fixedSize().accessibilityLabel("Lesson options")
                     Button("Add to library") { network.get(h) }.disabled(!network.pending.isEmpty)
                   }
                 }.padding(12).plate()
@@ -161,6 +178,34 @@ struct CommunityView: View {
           }
         }
       }
+    }
+    .sheet(item: $report) { item in
+      VStack(alignment: .leading, spacing: 14) {
+        Text("Report a lesson").font(.title2.bold())
+        Text("Copy the public identifiers below. Send them with a description to your test organizer. Only use GitHub for public software issues. Do not include personal information or the original recording.")
+          .fixedSize(horizontal: false, vertical: true)
+        let details = "Edition " + item.id + "\nAuthor key " + item.key
+        Text(details).textSelection(.enabled).font(.system(.caption, design: .monospaced))
+        HStack {
+          Button("Copy identifiers") {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(details, forType: .string)
+          }
+          Link("Public issues", destination: URL(string: "https://github.com/eranshir/GuitarLessons/issues")!)
+          Spacer()
+          Button("Done") { report = nil }.keyboardShortcut(.defaultAction)
+        }
+      }.padding(24).frame(width: 560)
+    }
+    .alert("Block this author?", isPresented: Binding(get: { block != nil },
+      set: { if !$0 { block = nil } }), presenting: block) { item in
+      Button("Block", role: .destructive) {
+        network.pending = ""
+        network.send(["action": "block", "key": item.key])
+      }
+      Button("Cancel", role: .cancel) {}
+    } message: { item in
+      Text("Hide lessons signed by " + item.byline + " and remove their volunteer copies on this Mac. Lessons you saved in your library stay there.")
     }
     .alert(
       "Stop sharing this publication?",

@@ -17,6 +17,11 @@ class Peer {
     this.seeding = new Map()
     this.blockFile = path.join(root, 'withdrawn.json')
     this.withdrawn = new Set(fs.existsSync(this.blockFile) ? JSON.parse(fs.readFileSync(this.blockFile)) : [])
+    this.mutedFile = path.join(root, 'blocked-authors.json')
+    this.blocked = new Set(fs.existsSync(this.mutedFile) ? JSON.parse(fs.readFileSync(this.mutedFile)) : [])
+    for (const [id, entry] of this.library.entries) {
+      if (entry.kind === 'cache' && this.blocked.has(entry.head.key)) this.library.remove(id, 'cache')
+    }
     this.advertised = new Set()
     this.requests = new Map()
     this.cooldown = new Map()
@@ -116,7 +121,7 @@ class Peer {
         if (remote.size >= MAX_ENTRIES && h.video !== this.query) continue
         if (remote.size >= MAX_ENTRIES + 64) break
         const head = verifyHead(h)
-        remote.set(head.id, head)
+        if (!this.blocked.has(head.key)) remote.set(head.id, head)
       }
     } else if (msg.find) {
       check(typeof msg.find === 'string' && /^[a-f0-9]{64}$/.test(msg.find))
@@ -134,6 +139,7 @@ class Peer {
       if (!r || r.socket !== socket) return
       const { head, score } = unpack(msg)
       this.requests.delete(id)
+      if (this.blocked.has(head.key)) return
       if (r.user) this.emit({ type: 'score', head, score })
       if (this.budget && !this.withdrawn.has(id) && this.library.store(msg, 'cache', this.budget, this.copies)) {
         this.changed()
@@ -205,7 +211,7 @@ class Peer {
       const all = [...this.offers().values()]
       if (this.query) all.sort((a, b) => (b.video === this.query) - (a.video === this.query))
       for (const head of all.slice(0, MAX_ENTRIES)) items.push({ ...head, kind: 'remote' })
-      this.emit({ type: 'state', peers: this.peers.size, used: this.library.used, items })
+      this.emit({ type: 'state', blocked: [...this.blocked], peers: this.peers.size, used: this.library.used, items })
     }, 150)
   }
 
@@ -214,6 +220,29 @@ class Peer {
     this.library.store(packet, 'published')
     this.changed()
     this.emit({ type: 'published', head: packet.head })
+  }
+
+  setBlocked (key, enabled) {
+    check(typeof key === 'string' && /^[A-Za-z0-9_-]{43}$/.test(key))
+    const next = new Set(this.blocked)
+    if (enabled) next.add(key)
+    else next.delete(key)
+    fs.writeFileSync(this.mutedFile + '.tmp', JSON.stringify([...next]), { mode: 0o600 })
+    fs.renameSync(this.mutedFile + '.tmp', this.mutedFile)
+    this.blocked = next
+    if (enabled) {
+      for (const remote of this.peers.values()) {
+        for (const [id, head] of remote) {
+          if (head.key !== key) continue
+          remote.delete(id)
+          this.requests.delete(id)
+        }
+      }
+      for (const [id, entry] of this.library.entries) {
+        if (entry.kind === 'cache' && entry.head.key === key) this.library.remove(id, 'cache')
+      }
+    }
+    this.changed()
   }
 
   withdraw (id) {

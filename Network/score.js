@@ -1,6 +1,14 @@
 // Wire format v1. Only these fields can enter a public lesson.
 const { createHash, generateKeyPairSync, createPublicKey, sign, verify } = require('node:crypto')
-const { gzipSync, gunzipSync } = require('node:zlib')
+const { gunzipSync } = require('node:zlib')
+const { gzip } = require('pako')
+// The Node binary can ship a different deflater from macOS zlib. Match the
+// v1 signed fixture on every Mac, including its gzip OS field (Darwin).
+function canonicalGzip (bytes) {
+  const body = Buffer.from(gzip(bytes, { level: 6 }))
+  body[9] = 19
+  return body
+}
 const fs = require('node:fs')
 const path = require('node:path')
 const MAX_BODY = 4 * 1024 * 1024
@@ -84,7 +92,7 @@ function publish (input, directory) {
   const score = cleanScore(input.score)
   const raw = Buffer.from(JSON.stringify(score))
   check(raw.length <= MAX_BODY)
-  const body = gzipSync(raw)
+  const body = canonicalGzip(raw)
   const key = identity(directory)
   const m = metadata({ ...input, v: 1, duration: score.duration, size: body.length, digest: hash(body),
     key: createPublicKey(key).export({ format: 'jwk' }).x })
@@ -109,7 +117,7 @@ function unpack (packet) {
   const score = cleanScore(JSON.parse(raw))
   check(head.duration === score.duration && Buffer.from(JSON.stringify(score)).equals(raw))
   // Only forward a canonical gzip stream. Reject hidden fields or trailing bytes.
-  check(gzipSync(raw).equals(body))
+  check(canonicalGzip(raw).equals(body))
   return { head, score }
 }
 module.exports = { hash, publish, unpack, verifyHead, video, check }

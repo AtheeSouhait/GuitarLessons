@@ -20,7 +20,7 @@ def analyze(items):
         lines = "".join(json.dumps([h, str(p)]) + "\n" for h, p in items)
         try:
             proc = subprocess.run(
-                ["node", "--max-old-space-size=512", HERE / "analyze.mjs"],
+                ["node", "--jitless", "--max-old-space-size=512", HERE / "analyze.mjs"],
                 input=lines,
                 text=True,
                 capture_output=True,
