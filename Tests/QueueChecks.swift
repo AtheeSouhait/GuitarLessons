@@ -15,7 +15,10 @@ import Foundation
       for paragraph in sections {
         let text = try AttributedString(markdown: paragraph, baseURL: base)
         for run in text.runs {
-          if let link = run.link { check(link.scheme == "https", "Resolve policy link over HTTPS") }
+          if let link = run.link {
+            check(link.scheme == "https" || link.absoluteString == "mailto:support@guitar-lessons.studio",
+                  "Resolve policy links to HTTPS or the support mailbox")
+          }
         }
       }
     }
@@ -53,6 +56,13 @@ import Foundation
       job.timing(clock.addingTimeInterval(150)).contains("Updating"),
       "Overrun does not show a false zero")
     let original = st.lesson?.id
+    check(st.canRestartForUpdate, "An idle app can restart after an update")
+    st.panel = .edit
+    check(!st.canRestartForUpdate, "Keep an open editor during an update")
+    st.panel = nil
+    st.playing = true
+    check(!st.canRestartForUpdate, "Keep playback running during an update")
+    st.playing = false
     let first = LessonInput(action: "local", media: "First")
     let later = LessonInput(action: "local", media: "Last")
     let cancelled = LessonInput(action: "astra", link: link)
@@ -62,6 +72,7 @@ import Foundation
     queue.submit(LessonInput(action: "local", media: "Failure"))
     queue.submit(later)
     check(queue.running?.input == first && queue.waiting == 3, "One running, three waiting")
+    check(!st.canRestartForUpdate, "Keep queued analysis running during an update")
     let stored = try String(
       contentsOf: Worker.root.appendingPathComponent("Queue.json"), encoding: .utf8)
     check(!stored.contains("temporary-placeholder"), "No key in queue file")
@@ -75,6 +86,7 @@ import Foundation
       try await Task.sleep(nanoseconds: 50_000_000)
     }
     check(queue.jobs.map(\.state) == [.ready, .failed, .ready], "Failure advances to next lesson")
+    check(st.canRestartForUpdate, "Permit restart when the queue finishes")
     check(queue.jobs.map(\.name) == ["First", "Failure", "Last"], "First-in first-out order")
     check(
       st.lesson?.id == original && st.library.count == 2, "Refresh library without opening results")
@@ -235,10 +247,28 @@ import Foundation
         && st.lesson?.tips.first?.body == study.tips.first?.body,
       "Open a new offline copy with the same timing, notes and tips")
     let saved = st.lesson!.id
+    let singular = URL(fileURLWithPath: "first-light.glesson")
+    let plural = URL(fileURLWithPath: "also-first-light.GLESSONS")
+    try sample.write(to: plural)
+    let beforeReopen = st.library.count
+    st.welcoming = true
+    check(st.openLessonFiles([plural, singular]) && st.lesson?.id == saved
+            && st.library.count == beforeReopen && !st.welcoming,
+          "Open either file extension from the welcome screen without duplicate copies")
+    check(!st.openLessonFiles([URL(string: "https://example.org/demo.glesson")!,
+                               URL(fileURLWithPath: "sample.json")]),
+          "Reject remote URLs and unrelated file types")
+    let second = URL(fileURLWithPath: "another.glessons")
+    try Data(String(decoding: sample, as: UTF8.self)
+      .replacingOccurrences(of: "First Light", with: "Another study").utf8).write(to: second)
+    check(st.openLessonFiles([singular, second]) && st.lesson?.title == "Another study"
+            && st.library.count == beforeReopen + 1,
+          "Open all dropped files and show the last lesson")
     let custom = PortableLesson(study, sync: [[1, 1.2]], delay: 0.04, includeText: false)
     try st.importLesson(PortableLesson.decode(custom.encoded()))
     check(
       st.library.contains(where: { $0.id == saved }) && st.stamp(1) == 1.24
+        && st.lesson?.id != saved
         && st.lesson!.tips[0].body.isEmpty
         && st.lesson!.sections.first?.name == "Section 1",
       "Keep timing corrections and omit private text")
@@ -246,13 +276,48 @@ import Foundation
     privateStudy.media = "/private/secret.wav"
     privateStudy.videoID = "one_Song-01"
     privateStudy.source = "private source"
-    let safe = try PortableLesson(privateStudy, sync: [], delay: 0, includeText: false).encoded()
+    let linked = try PortableLesson(
+      privateStudy, sync: [[1, 1.2]], delay: 0.04, includeText: false).encoded()
+    let linkedFile = try PortableLesson.decode(linked)
+    try st.importLesson(linkedFile)
+    let linkedID = st.lesson!.id
+    check(
+      linkedFile.version == 2 && st.stream?.id == "one_Song-01" && !st.tabOnly
+        && st.lesson?.video == true && st.lesson?.media == "" && st.stamp(1) == 1.24
+        && !String(decoding: linked, as: UTF8.self).contains("private"),
+      "Load a YouTube stream with the exported timing and no local path")
+    st.receiveYouTube(state: 2, seconds: 1.24)
+    check(abs(st.scoreTime - 1) < 0.001, "Match YouTube time to the imported tab")
+    st.streamFailed("Offline")
+    check(st.tabOnly && st.stream == nil && st.lesson?.events == study.events,
+          "Keep the tab on player failure")
+    st.switchSource(false)
+    check(st.stream?.id == "one_Song-01", "Retry the linked video")
+    try st.setImportedVideo(nil)
+    check(st.tabOnly && st.lesson?.videoID == nil && st.lesson?.id == linkedID,
+          "Remove the link without replacing the lesson")
+    try st.setImportedVideo("https://www.youtube.com/watch?v=one_Song-01&list=drop")
+    st.reload()
+    st.open(st.library.first { $0.id == linkedID }!)
+    check(st.stream?.id == "one_Song-01" && st.stamp(1) == 1.24,
+          "Remember a manual link and keep the timing")
+    check((try? st.setImportedVideo("https://example.org/watch?v=one_Song-01")) == nil,
+          "Reject unrelated websites")
+    let safe = try PortableLesson(
+      privateStudy, sync: [], delay: 0, includeText: false, includeVideo: false).encoded()
     let raw = String(decoding: safe, as: UTF8.self)
     check(
       !["private", "one_Song-01", "usage", "media", "tokens", study.id, study.tips[0].body]
         .contains(where: raw.contains),
       "Exclude private fields from the file")
     func reject(_ data: Data) -> Bool { (try? PortableLesson.decode(data)) == nil }
+    let videoJSON = String(decoding: linked, as: UTF8.self)
+    for bad in ["", "one_Song-0", "one_Song-012", "one_Song-0/", "one_Song-0'", "https://youtu.be/one_Song-01"] {
+      check(reject(Data(videoJSON.replacingOccurrences(of: "one_Song-01", with: bad).utf8)),
+            "Reject a malformed video ID")
+    }
+    check(reject(Data(videoJSON.replacingOccurrences(of: "\"version\":2", with: "\"version\":1").utf8)),
+          "Require an explicit stream-capable version")
     for (from, to) in [
       ("\"version\":1", "\"version\":2"), ("\"fret\":0", "\"fret\":55"),
       ("\"tech\":\"\"", "\"tech\":\"\",\"path\":\"/tmp\""), ("\"time\":0.375", "\"time\":40"),

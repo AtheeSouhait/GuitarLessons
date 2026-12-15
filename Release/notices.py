@@ -18,10 +18,11 @@ sources = {
     'pyguitarpro-0.11.tar.gz': (tools / 'license-inputs/pyguitarpro-0.11.tar.gz', 'd8692f9510a80a7c22b43b1c40fcd5ff32ae861241ef95a51cc607c3610f9f01'),
     'certifi-2026.11.20.tar.gz': (tools / 'license-inputs/certifi-2026.11.20.tar.gz', 'af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e')
 }
-summary = ['# Guitar Lessons 0.17 · Third-party materials', '',
+summary = ['# Guitar Lessons 0.18 · Third-party materials', '',
            'Each component retains its own license. This index records package metadata and the available notice files.',
            'Review this archive before redistribution. It is not a license for the combined application.',
            '', '## Source archives', '',
+           '- [Sparkle 2.11.0](https://github.com/sparkle-project/Sparkle/releases/tag/2.11.0). See Sparkle.txt.',
            '- [FFmpeg](https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz). See FFmpeg-build.txt for the build options.',
            '- [PyGuitarPro](https://pypi.org/project/PyGuitarPro/0.11/#files)',
            '- [certifi](https://pypi.org/project/certifi/2026.11.20/#files)',
@@ -35,7 +36,7 @@ with ZipFile(target, 'w', compression=ZIP_DEFLATED) as archive:
         assert f.is_file() and not f.is_symlink()
         assert not name.startswith('/') and '..' not in Path(name).parts
         archive.writestr(name, f.read_bytes())
-    for f in [resources/'LICENSE', resources/'NOTICE', *(resources/'ThirdParty').glob('*.txt')]:
+    for f in [resources/'LICENSE', resources/'NOTICE', resources/'Sparkle.txt', *(resources/'ThirdParty').glob('*.txt')]:
         add(f, f.name)
     for f in [catalog/'LICENSE',catalog/'LICENSE.header',catalog/'dist/alphaTab.core.mjs']:
         add(f,'alphaTab/'+f.name)

@@ -41,7 +41,7 @@ if __name__ == "__main__":
         sys.exit("Usage: python3 validate.py FILE.glesson")
     try:
         doc = read_lesson(Path(sys.argv[1]))
-        print("Valid lesson v1,", len(doc["score"]["events"]), "events")
+        print(f"Valid lesson v{doc['version']},", len(doc["score"]["events"]), "events")
     except ValidationError as e:
         sys.exit("Invalid lesson field at " + e.json_path)
     except (ValueError, OSError, RecursionError) as e:

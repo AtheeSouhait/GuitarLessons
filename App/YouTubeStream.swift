@@ -106,6 +106,9 @@ import WebKit
           : "YouTube cannot play this video (error \(code)).")
     case "blocked":
       studio.playing = false
+    case "stalled":
+      guard data["generation"] as? Int == generation, studio.playing else { return }
+      fail("YouTube did not start. You can still play the tab.")
     case "sample":
       guard data["generation"] as? Int == generation, let state = data["state"] as? Int,
         let time = data["time"] as? Double, time.isFinite, time >= 0
@@ -130,10 +133,19 @@ import WebKit
       <body><div id="player"></div><script>
       const send = message => window.webkit.messageHandlers.transport.postMessage(message);
       let player, generation = 0, pending = null, last = -1, requestedRate = 1;
+      let startTimer;
       function control(serial, target, play, rate) {
+        clearTimeout(startTimer);
         generation = serial;
         requestedRate = rate;
         const state = player.getPlayerState();
+        if (play && (state === -1 || state === 5)) {
+          // The iframe can be ready but never leave the unstarted or cued state.
+          startTimer = setTimeout(() => {
+            if (generation === serial && [-1,5].includes(player.getPlayerState()))
+              send({type:'stalled',generation:serial});
+          }, 25000);
+        }
         if (target >= 0) {
           pending = {target, until:performance.now()+2500};
           if (!play && [-1,5,0].includes(state)) {
@@ -167,10 +179,11 @@ import WebKit
             onReady:()=>{send({type:'ready',rates:player.getAvailablePlaybackRates()});setInterval(sample,65)},
             onPlaybackRateChange:e=>{requestedRate=e.data;sample(true)},
             onStateChange:e=>{
+              if([0,1,2].includes(e.data)) clearTimeout(startTimer);
               if(e.data===1 && player.getPlaybackRate()!==requestedRate) player.setPlaybackRate(requestedRate);
               sample(true)
             },
-            onAutoplayBlocked:()=>send({type:'blocked'}),
+            onAutoplayBlocked:()=>{clearTimeout(startTimer);send({type:'blocked'})},
             onError:e=>send({type:'error',code:e.data})
           }});
       }

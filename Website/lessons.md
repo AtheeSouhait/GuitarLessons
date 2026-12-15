@@ -1,6 +1,6 @@
 # Lesson file format
 
-**Version 1 draft · 13 December 2026 · Mac app 0.17**
+**Versions 1 and 2 · Draft · 14 December 2026**
 
 A portable lesson contains the notes and timing you need to play a tab without the source recording. Use it to make a player, an editor or a practice tool.
 
@@ -34,9 +34,19 @@ read_lesson(out)
 
 ## File rules
 
+The standard extension is **.glesson**. Guitar Lessons 0.18 also accepts **.glessons** for a single lesson. Both extensions use the same format.
+
 Use UTF-8 JSON with the extension **.glesson** and media type **application/json**. Limit the entire file to 4,194,304 bytes. Use one object and unique field names. Omit absent optional fields. Do not use null, non-finite numbers or extra fields. Readers must reject unsupported versions. A future incompatible change needs a new version and an explicit conversion. Keep the original when converting.
 
-Include **version** (integer 1), **title** (1 to 240 characters with some visible text), **artist** (up to 160 characters, possibly empty), and **score**. The schema lists all length limits and disallowed control characters. The validator also checks relationships between fields.
+Include **version** (integer 1 or 2), **title** (1 to 240 characters with some visible text), **artist** (up to 160 characters, possibly empty), and **score**. The schema lists all length limits and disallowed control characters. The validator also checks relationships between fields.
+
+## YouTube playback
+
+Version 1 is an offline lesson. It cannot include a video ID. Version 2 requires one extra top-level field, **videoID**. Use exactly 11 ASCII letters, digits, underscores or hyphens. Never include a URL, query parameters, a file path or a recording. Use the original performance. The score and all timing fields have the same meaning in both versions.
+
+Guitar Lessons 0.18 opens version 2 in the embedded YouTube player. Opening the lesson connects to YouTube. Playback starts when you press Play. If the video is unavailable, the tab still works. Other readers can play the score offline and ignore the video ID after validation.
+
+To make a copy for Guitar Lessons 0.17, remove **videoID** and set **version** to 1. Keep the original file. Do not infer a video from the title, notes or artist.
 
 ## Score fields
 

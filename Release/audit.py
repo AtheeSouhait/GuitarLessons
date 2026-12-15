@@ -5,6 +5,7 @@ import plistlib
 import re
 import subprocess
 import sys
+from framework import framework_link
 
 app = Path(sys.argv[1]).resolve(strict=True)
 meta = plistlib.loads((app/'Contents/Info.plist').read_bytes())
@@ -16,7 +17,9 @@ count = 0
 errors = []
 for f in app.rglob('*'):
     if f.is_symlink():
-        errors.append(('Unexpected link',f.relative_to(app)))
+        if not framework_link(app, f):
+            errors.append(('Unexpected link',f.relative_to(app)))
+        continue
     if not f.is_file():
         continue
     data = f.read_bytes()

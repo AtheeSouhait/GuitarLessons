@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from framework import framework_link
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / 'build'
@@ -84,8 +85,12 @@ def sign(app, identity, team):
             path, stdout=subprocess.PIPE)
         run('codesign','--verify','--strict', path)
     pieces=[]
+    sparkle = app / 'Contents/Frameworks/Sparkle.framework'
+    run('codesign', '--verify', '--deep', '--strict', sparkle)
     for path in app.rglob('*'):
         if path.is_symlink():
+            if framework_link(app, path):
+                continue
             raise ValueError(f'Unexpected link: {path}')
         if not path.is_file():
             continue
@@ -96,13 +101,17 @@ def sign(app, identity, team):
         if path.suffix.lower() in {'.pem','.key','.p8','.p12','.db','.sqlite','.sqlite3','.glesson',
                                   '.jsonl','.gp','.gpx','.gp3','.gp4','.gp5','.mov','.mp4','.m4a','.mp3','.wav','.pyc'}:
             raise ValueError(f'Unexpected content: {path}')
-        if binary(path) and path.name != 'GuitarLessons':
+        if binary(path) and path.name != 'GuitarLessons' and not path.is_relative_to(sparkle):
             with path.open('rb') as binary_file:
                 if binary_file.read(4) in (b'\xca\xfe\xba\xbe', b'\xca\xfe\xba\xbf'):
                     run('lipo',path,'-thin','arm64','-output',path)
             pieces.append(path)
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(sign_one, pieces))
+    version = sparkle / 'Versions/B'
+    for part in ('Autoupdate', 'Updater.app', 'XPCServices/Installer.xpc', 'XPCServices/Downloader.xpc'):
+        sign_one(version / part)
+    sign_one(sparkle)
     sign_one(app)
     run('codesign','--verify','--deep','--strict',app)
     info = run('codesign','-dvvv',app,capture_output=True,text=True).stderr
@@ -124,7 +133,7 @@ def main():
     TARGET.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=TARGET) as tmp:
         app = Path(tmp) / APP
-        shutil.copytree(SOURCE, app)
+        shutil.copytree(SOURCE, app, symlinks=True)
         info = app / 'Contents/Info.plist'
         meta = plistlib.loads(info.read_bytes())
         meta['GLBundledRuntime'] = True

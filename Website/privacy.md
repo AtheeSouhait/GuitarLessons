@@ -1,6 +1,6 @@
 # Privacy policy
 
-**Guitar Lessons · Created by Eran Shir · 14 December 2026**
+**Guitar Lessons · Created by Eran Shir · 15 December 2026**
 
 This policy describes guitar-lessons.studio and the Mac app. Eran Shir does not run a central server for your lesson library. The features you choose determine which other services or people receive information.
 
@@ -38,6 +38,12 @@ Your original recordings and Guitar Pro files stay where you put them. Remove a 
 
 When you ask for analysis of a YouTube link, the app downloads a temporary copy of the recording on your Mac. It removes the job folder after completion, failure or cancellation and checks for abandoned files later. A lesson can retain the video identifier, waveform summary, transcription, costs and tips. Partial analysis results can remain on disk for a retry.
 
+## Mac software updates
+
+Starting with version 0.18, the distributed Mac app checks guitar-lessons.studio for updates about once a day while open. You can turn off these checks in **Settings**. You can also check manually. The update request includes normal connection details such as your network address and app version. The app sends no lesson data, OpenAI key or system profile with the check.
+
+GitHub serves update downloads. It receives connection details when your Mac downloads an update. You can enable automatic downloads and installation on quit in **Settings**. This option starts off.
+
 ## Optional OpenAI requests
 
 For full analysis, the app can send the audio, selected video frames, song details and musical hints from a matching tab to OpenAI. Coaching and corrections can send your instructions, tab and excerpts of local media. On a local tab miss, the optional web search sends the title and artist to OpenAI for research. Turn off web hints before submission to skip this search.
@@ -46,7 +52,7 @@ The app requests that OpenAI skip response storage. Other retention can apply, i
 
 ## Files and Community
 
-Portable files include the title, artist, musical labels and timing. You can choose to include section names and practice notes. Review all text before sharing.
+Portable files include the title, artist, musical labels and timing. From version 0.18, the app includes the YouTube video ID by default for linked lessons. Anyone with the file can see the ID, even for an unlisted video. Clear **Include the YouTube video ID** to omit it. Opening a linked file connects to the YouTube player. You can choose to include section names and practice notes. Review all text before sharing.
 
 Community and volunteer storage start off. If you join, other computers can see network addresses and infer recording interests. The app can reconnect at launch or wake. A publication includes your alias, public key, video identifier, signed score and practice notes. Other people can link editions signed with the same key.
 

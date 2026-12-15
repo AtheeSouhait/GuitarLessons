@@ -112,6 +112,17 @@ class WebsiteTests(unittest.TestCase):
             result = subprocess.run(["python3", "validate.py", path], cwd=ASSETS, capture_output=True)
             self.assertIn(b"String outside tuning", result.stderr)
 
+    def test_linked_lesson(self):
+        from jsonschema import Draft202012Validator
+        validator = Draft202012Validator(json.loads((ASSETS / "lesson.schema.json").read_text()))
+        base = json.loads((ASSETS / "minimal.glesson").read_text())
+        linked = dict(base, version=2, videoID="one_Song-01")
+        validator.validate(linked)
+        for bad in (dict(base, version=2), dict(linked, version=1), dict(linked, version=3),
+                    dict(linked, videoID="https://youtu.be/one_Song-01"),
+                    dict(linked, videoID="one_Song-0/"), dict(linked, videoID=None)):
+            self.assertFalse(validator.is_valid(bad))
+
     def test_signed_fixture(self):
         packet = json.loads((ASSETS / "edition.json").read_text())
         h = packet["head"]

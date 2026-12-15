@@ -4,6 +4,9 @@
   X-Robots-Tag: noindex, nofollow
   Permissions-Policy: microphone=(), camera=(), geolocation=()
   Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+/appcast.xml
+  Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: no-cache, no-transform
 /first-light.glesson
   Content-Type: application/json
   Content-Disposition: attachment; filename="first-light.glesson"

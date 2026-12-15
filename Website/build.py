@@ -32,6 +32,9 @@ image = args.signed_app or args.github_release
 if image:
     from package_mac import verify_release
     mac = verify_release(image)
+    if args.github_release:
+        subprocess.run(["python3", base.parent / "Release/appcast.py", image.resolve(),
+                        out / "appcast.xml"], check=True)
 else:
     mac = package(out.parent) if args.local_app else None
 runtime = "The sample and portable lessons work offline."

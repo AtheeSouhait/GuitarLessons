@@ -229,6 +229,51 @@ struct ImportPanel: View {
       }.sheet(isPresented: $folders) { FolderPanel() }
   }
 }
+struct VideoLinkButton: View {
+  @EnvironmentObject private var st: Studio
+  let lesson: Lesson
+  @State private var showing = false
+  @State private var link = ""
+  @State private var error = ""
+
+  var body: some View {
+    Button(lesson.streamID == nil ? "Link YouTube…" : "Change video…") {
+      st.pause()
+      link = lesson.recordingLink
+      error = ""
+      showing = true
+    }.popover(isPresented: $showing) {
+      VStack(alignment: .leading, spacing: 12) {
+        Text("YouTube performance").font(.headline)
+        Text("Use the same recording so the tab stays in sync. The player connects to YouTube. No analysis is needed.")
+          .fixedSize(horizontal: false, vertical: true)
+        TextField("Paste a YouTube link", text: $link)
+        if !link.isEmpty && LessonInput.canonicalLink(link) == nil {
+          Text("Enter a link to one YouTube video.").foregroundStyle(Color.gold)
+        }
+        if !error.isEmpty { Text(error).foregroundStyle(Color.gold) }
+        HStack {
+          if lesson.streamID != nil { Button("Unlink") { save(nil) } }
+          Spacer()
+          Button("Cancel") { showing = false }
+          Button("Link video") { save(link) }
+            .disabled(LessonInput.canonicalLink(link) == nil)
+            .keyboardShortcut(.defaultAction)
+        }
+      }.padding(18).frame(width: 370)
+    }
+  }
+
+  private func save(_ url: String?) {
+    guard lesson.id == st.lesson?.id else { return }
+    do {
+      try st.setImportedVideo(url)
+      showing = false
+      st.panel = nil
+    } catch { self.error = error.localizedDescription }
+  }
+}
+
 struct InfoPanel: View {
   @State var at = 0
   @State var feedback = ""
@@ -240,6 +285,7 @@ struct InfoPanel: View {
       HStack {
         Text("Lesson details").font(.title.bold())
         Spacer()
+        if d.isPortableImport { VideoLinkButton(lesson: d) }
         if let hints = d.tabHints {
           Button(hints.label) { showReferences = true }.popover(isPresented: $showReferences) {
             ScrollView {
@@ -260,7 +306,8 @@ struct InfoPanel: View {
         }
       }
       ScrollView {
-        Text(d.source).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+        Text(d.isPortableImport && d.streamID != nil ? d.recordingLink : d.source)
+          .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
       }.frame(height: d.detailed ? 65 : 32)
       Text("Tuning, low to high   " + d.tuning.reversed().joined(separator: "   ")).foregroundStyle(
         Color.gold)

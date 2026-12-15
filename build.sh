@@ -2,12 +2,15 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mode="${1:-development}"
+updater=()
 if [ "$mode" = --distribution ]; then
     dest="build/distribution/Guitar Lessons.app"
     if [ -e "$dest" ]; then
         echo "Use a fresh build/distribution directory." >&2
         exit 1
     fi
+    bash Release/sparkle.sh
+    updater=(-F build/update/sdk -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks)
 elif [ "$mode" = development ]; then
     runtime="$HOME/Library/Application Support/GuitarLessons/runtime"
     if [ ! -x "$runtime/bin/python" ]; then
@@ -60,12 +63,46 @@ cat > "$dest/Contents/Info.plist" <<'PLIST'
 <key>CFBundleExecutable</key><string>GuitarLessons</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.17</string>
-<key>CFBundleVersion</key><string>20</string>
+<key>CFBundleShortVersionString</key><string>0.18</string>
+<key>CFBundleVersion</key><string>23</string>
+<key>UTExportedTypeDeclarations</key>
+<array><dict>
+  <key>UTTypeIdentifier</key><string>com.eranshir.guitarlessons.lesson</string>
+  <key>UTTypeDescription</key><string>Guitar Lesson</string>
+  <key>UTTypeConformsTo</key><array><string>public.json</string></array>
+  <key>UTTypeTagSpecification</key><dict>
+    <key>public.filename-extension</key><array><string>glesson</string><string>glessons</string></array>
+  </dict>
+</dict></array>
+<key>CFBundleDocumentTypes</key>
+<array><dict>
+  <key>CFBundleTypeName</key><string>Guitar Lesson</string>
+  <key>CFBundleTypeRole</key><string>Viewer</string>
+  <key>LSHandlerRank</key><string>Owner</string>
+  <key>LSItemContentTypes</key><array><string>com.eranshir.guitarlessons.lesson</string></array>
+  <key>CFBundleTypeIconFile</key><string>AppIcon.icns</string>
+</dict></array>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
+if [ "$mode" = --distribution ]; then
+    plist="$dest/Contents/Info.plist"
+    plutil -insert SUFeedURL -string 'https://guitar-lessons.studio/appcast.xml' "$plist"
+    plutil -insert SUPublicEDKey -string 'MArcAsoDXcsRcJGfWrrfkC/MpingiIkUH7DdXVhX34A=' "$plist"
+    plutil -insert SURequireSignedFeed -bool YES "$plist"
+    plutil -insert SURequireFeedBundleIdentifier -bool YES "$plist"
+    plutil -insert SUVerifyUpdateBeforeExtraction -bool YES "$plist"
+    plutil -insert SUAllowsKeyRotationBeforeExtraction -bool NO "$plist"
+    plutil -insert SUAllowsPackageUpdates -bool NO "$plist"
+    plutil -insert SUEnableAutomaticChecks -bool YES "$plist"
+    plutil -insert SUScheduledCheckInterval -integer 86400 "$plist"
+    plutil -insert SUAutomaticallyUpdate -bool NO "$plist"
+    plutil -insert SUSendProfileInfo -bool NO "$plist"
+    mkdir -p "$dest/Contents/Frameworks"
+    ditto --noextattr --norsrc build/update/sdk/Sparkle.framework "$dest/Contents/Frameworks/Sparkle.framework"
+    cp build/update/sdk/LICENSE "$bundle/Sparkle.txt"
+fi
 model="${BASIC_PITCH_MODEL:-../guitarStudio/GuitarStudio/Resources/Models/nmp.mlpackage}"
 if [ -d "$model" ]; then
     xcrun coremlcompiler compile "$model" "$bundle"
@@ -74,7 +111,7 @@ fi
 target="$(uname -m)-apple-macosx14.0"
 swiftc -target "$target" -O Tools/Detection/*.swift -o "$bundle/pitch"
 codesign --force --sign - "$bundle/pitch"
-swiftc -target "$target" -O -parse-as-library -swift-version 5 App/*.swift -o "$dest/Contents/MacOS/GuitarLessons"
+swiftc -target "$target" -O -parse-as-library -swift-version 5 ${updater[@]+"${updater[@]}"} App/*.swift -o "$dest/Contents/MacOS/GuitarLessons"
 codesign --force --sign - "$dest"
 codesign --verify --deep --strict "$dest"
 echo "Built $dest"

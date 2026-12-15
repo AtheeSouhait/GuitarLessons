@@ -6,7 +6,7 @@ Use an Apple silicon Mac with Xcode, npm, uv, the required model and a guitar so
 bash Release/tools.sh
 bash build.sh --distribution
 python3 Release/package.py --identity "$SIGNING_FINGERPRINT" --team "$DEVELOPER_TEAM"
-NOTARY_PROFILE="$PROFILE" bash Release/notarize.sh Guitar-Lessons-0.17-arm64.dmg
+NOTARY_PROFILE="$PROFILE" bash Release/notarize.sh Guitar-Lessons-0.18-arm64.dmg
 ~~~
 
 The profile is the name of an existing notarytool Keychain entry. To resume a submitted request, set SUBMISSION_ID from the submission receipt. Do not submit it twice. The final checksum applies after stapling. Check the disk image on a second Mac before publication. A successful Apple check does not determine distribution rights.
@@ -14,6 +14,16 @@ The profile is the name of an existing notarytool Keychain entry. To resume a su
 Release/check.py uses synthetic data, the bundled tools and a temporary home. It does not send a recording to OpenAI or download a song. Verify account access and transcription quality separately.
 
 The app ships the Python packages listed in python-requirements.txt, Node.js, native peer modules and dynamically linked FFmpeg libraries. The media build uses unmodified upstream source and the LGPL configuration in media.sh. Retain the exact source archive, build script and licensing information with the release materials. Audit all third-party notices and verify media rights before publishing the disk image.
+
+## Update signing
+
+Distribution builds use a pinned Sparkle 2 framework. The distribution build checks the download checksum before extracting it. Keep the private signing key in the release Mac's Keychain under the account `com.eranshir.GuitarLessons`. Keep a secure backup outside the repository. Never publish the private key. The public key in build.sh must match the output of the following command.
+
+~~~sh
+build/update/sdk/bin/generate_keys --account com.eranshir.GuitarLessons -p
+~~~
+
+Increment both the integer build number and the display version for each public release. Write a matching Release/<version>.md. The website release build uses the final stapled disk image to generate and verify appcast.xml. Keep its bytes unchanged. Upload the matching image to the GitHub release before deploying the website. Verify the live feed with `sign_update --account com.eranshir.GuitarLessons --verify appcast.xml` and check for updates from a previous build. A fork needs its own bundle identifier, signing key, feed and download URLs.
 
 ## Check the mounted application
 
@@ -29,7 +39,7 @@ python3 Release/test_installed.py "$MOUNT/Guitar Lessons.app"
 Run the following commands from the project root. Use Python 3.11 or later. The site builder compares the checksum with the file, validates the Apple ticket and team, mounts the disk image read-only and checks the signed app and bundled tools. Keep the disk image unmounted when starting the build.
 
 ~~~sh
-python3 Website/build.py --signed-app build/signed/Guitar-Lessons-0.17-arm64.dmg
+python3 Website/build.py --signed-app build/signed/Guitar-Lessons-0.18-arm64.dmg
 python3 Website/local_download.py
 ~~~
 
@@ -49,13 +59,13 @@ The domain configuration in Website/domain serves empty 404 responses at both ho
 Prepare a fresh build/PublicWebsite directory. This command packages no installer and publishes nothing.
 
 ~~~sh
-python3 Website/build.py --github-release build/signed/Guitar-Lessons-0.17-arm64.dmg
+python3 Website/build.py --github-release build/signed/Guitar-Lessons-0.18-arm64.dmg
 WRANGLER_SEND_METRICS=false wrangler deploy --dry-run --config Website/wrangler.release.jsonc
 ~~~
 
 Check the policy pages and contact addresses before deployment. Keep the report closed until REPORT_PASSWORD is set through the Cloudflare secret manager. See [report setup](../Website/REPORT.md). Omit all local overrides.
 
-For publication, use the tested GitHub release tag v0.17 and its exact disk image and checksum filenames. Download the published GitHub file and verify the digest, Apple signature and ticket before enabling the website. The Worker accepts only the version in download.json. It checks size and content type and streams the result. Validate the digest of the full public transfer separately. Test both hostnames, encrypted connections, resumed transfers, anonymous report denial and authorized report access. Verify that a normal download increments the report once.
+For publication, use the tested GitHub release tag v0.18 and its exact disk image and checksum filenames. Download the published GitHub file and verify the digest, Apple signature and ticket before enabling the website. The Worker accepts only the version in download.json. It checks size and content type and streams the result. Validate the digest of the full public transfer separately. Test both hostnames, encrypted connections, resumed transfers, anonymous report denial and authorized report access. Verify that a normal download increments the report once.
 
 For a faulty release, close the download and withdraw the GitHub asset. Restore a verified prior Worker version and matching installer when available. Preserve the counters and avoid deleting the storage binding. Check direct download URLs as well as the buttons. A withdrawn download cannot recall previously installed copies.
 
@@ -64,7 +74,7 @@ For a faulty release, close the download and withdraw the GitHub asset. Restore 
 Place the Python source archives for PyGuitarPro 0.11 and certifi 2026.11.20 from PyPI in build/release-tools/license-inputs. Retain the FFmpeg source archive from the tools build. With the final installer mounted, run the following command.
 
 ~~~sh
-python3 Release/notices.py "$MOUNT/Guitar Lessons.app" build/signed/Guitar-Lessons-Third-Party-0.17.zip
+python3 Release/notices.py "$MOUNT/Guitar Lessons.app" build/signed/Guitar-Lessons-Third-Party-0.18.zip
 ~~~
 
 This script verifies the source archive checksums, matches the alphaTab package to the mounted application and collects notices. It flags packages without a separate notice file. Review the output and source availability before publishing it with the installer.

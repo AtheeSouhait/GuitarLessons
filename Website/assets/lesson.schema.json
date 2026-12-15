@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Guitar Lessons portable file v1",
+  "title": "Guitar Lessons portable file v1 or v2",
   "type": "object",
   "required": [
     "version",
@@ -8,10 +8,19 @@
     "artist",
     "score"
   ],
+  "oneOf": [
+    { "properties": { "version": { "const": 1 } }, "not": { "required": ["videoID"] } },
+    { "properties": { "version": { "const": 2 } }, "required": ["videoID"] }
+  ],
   "properties": {
     "version": {
-      "const": 1,
       "type": "integer"
+    },
+    "videoID": {
+      "type": "string",
+      "minLength": 11,
+      "maxLength": 11,
+      "pattern": "^[A-Za-z0-9_-]{11}$"
     },
     "title": {
       "type": "string",

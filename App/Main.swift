@@ -3,14 +3,41 @@ import SwiftUI
 
 @main struct GuitarLessons: App {
   @StateObject var studio = Studio()
+  #if canImport(Sparkle)
+    @StateObject private var updates = AppUpdates()
+  #endif
+  @State private var droppingLesson = false
   @Environment(\.openWindow) private var openWindow
   var body: some Scene {
     Window("Guitar Lessons", id: "studio") {
       Group {
         if studio.welcoming { Welcome() } else { Workspace() }
       }.environmentObject(studio)
+        #if canImport(Sparkle)
+          .environmentObject(updates)
+          .onAppear { updates.start(studio) }
+        #endif
         .frame(minWidth: 960, minHeight: 720)
         .preferredColorScheme(.dark)
+        .onOpenURL { url in studio.openLessonFiles([url]) }
+        .dropDestination(for: URL.self) { urls, _ in
+          studio.openLessonFiles(urls)
+        } isTargeted: { droppingLesson = $0 }
+        .overlay {
+          if droppingLesson {
+            RoundedRectangle(cornerRadius: 14)
+              .fill(Color.bg.opacity(0.88))
+              .overlay {
+                Label("Drop lesson files to open", systemImage: "square.and.arrow.down")
+                  .font(.title2.weight(.semibold)).foregroundStyle(Color.mint)
+              }
+              .overlay {
+                RoundedRectangle(cornerRadius: 14)
+                  .strokeBorder(Color.mint, style: StrokeStyle(lineWidth: 2, dash: [9, 6]))
+              }
+              .padding(12).allowsHitTesting(false)
+          }
+        }
         .onReceive(
           NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
         ) { _ in
@@ -34,6 +61,12 @@ import SwiftUI
     .defaultSize(width: 1170, height: 850)
     .windowStyle(.hiddenTitleBar)
     .commands {
+      #if canImport(Sparkle)
+        CommandGroup(after: .appInfo) {
+          Button("Check for Updates…") { updates.check() }
+            .disabled(!updates.canCheck || studio.panel != nil)
+        }
+      #endif
       CommandGroup(replacing: .help) {
         Button("Welcome to Guitar Lessons…") { studio.showWelcome() }
           .disabled(studio.panel != nil || studio.welcoming)
@@ -51,7 +84,7 @@ import SwiftUI
           studio.queue.show(.add)
         }.keyboardShortcut("n").disabled(studio.panel != nil || studio.welcoming)
         Button("Open Lesson File…") { studio.chooseLessonFile() }.keyboardShortcut("o")
-          .disabled(studio.panel != nil || studio.welcoming)
+          .disabled(studio.panel != nil)
         Button("Export Lesson File…") { studio.exportLessonFile() }.keyboardShortcut(
           "e", modifiers: [.command, .shift]
         )
@@ -238,6 +271,8 @@ struct Practice: View {
               Text("Tab only").tag(true)
             }.pickerStyle(.segmented).labelsHidden().frame(width: 175).help(
               "Compare the transcription with the recording")
+          } else if d.isPortableImport {
+            VideoLinkButton(lesson: d)
           } else {
             Text(d.id == FirstLight.id ? "A minor · 80 bpm" : "Offline tab").foregroundStyle(
               Color.dim)

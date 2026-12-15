@@ -5,21 +5,27 @@ import UniformTypeIdentifiers
 struct PortableLesson: Codable {
   let version: Int
   let title, artist: String
+  let videoID: String?
   let score: PublicScore
+  static let extensions = ["glesson", "glessons"]
+  static func accepts(_ url: URL) -> Bool {
+    url.isFileURL && extensions.contains(url.pathExtension.lowercased())
+  }
   static let limit = 4 * 1024 * 1024
   enum Problem: LocalizedError {
     case version, invalid, size
     var errorDescription: String? {
       switch self {
-      case .version: return "This app supports version 1 lesson files only."
+      case .version: return "This app supports version 1 and 2 lesson files."
       case .size: return "The lesson must be a regular file up to 4 MiB."
       case .invalid: return "Check the lesson format, timing, string numbers and frets."
       }
     }
   }
 
-  init(_ d: Lesson, sync: [[Double]], delay: Double, includeText: Bool) {
-    version = 1
+  init(_ d: Lesson, sync: [[Double]], delay: Double, includeText: Bool, includeVideo: Bool = true) {
+    videoID = includeVideo ? d.streamID : nil
+    version = videoID == nil ? 1 : 2
     title = d.title
     artist = d.artist
     score = PublicScore(
@@ -58,7 +64,14 @@ struct PortableLesson: Codable {
       }
       return true
     }
-    guard version == 1 else { throw Problem.version }
+    switch version {
+    case 1:
+      guard videoID == nil else { throw Problem.invalid }
+    case 2:
+      guard let videoID, videoID.wholeMatch(of: #/[A-Za-z0-9_-]{11}/#) != nil
+      else { throw Problem.invalid }
+    default: throw Problem.version
+    }
     guard text(title, 240), !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
       text(artist, 160), (0.75...900).contains(s.duration), (0...36).contains(s.capo),
       (4...8).contains(s.tuning.count),
@@ -128,10 +141,11 @@ struct PortableLesson: Codable {
     }
     var d = Lesson(
       id: UUID().uuidString.lowercased(), title: title, artist: artist,
-      source: "Portable lesson", mode: "Imported tab", media: "", video: false,
+      source: "Portable lesson", mode: "Imported tab", media: "", video: videoID != nil,
       duration: score.duration, tuning: score.tuning, wave: wave, events: score.events,
       sections: score.sections, tips: score.tips)
     d.capo = score.capo
+    d.videoID = videoID
     d.usage = LessonUsage()
     guard d.usable else { throw Problem.invalid }
     return d
@@ -139,22 +153,85 @@ struct PortableLesson: Codable {
 }
 
 extension Studio {
+  // Only edit standalone imports. Never replace a local recording or change a signed edition.
+  func setImportedVideo(_ link: String?) throws {
+    guard var d = lesson, d.isPortableImport else { throw PortableLesson.Problem.invalid }
+    if let link {
+      guard let url = LessonInput.canonicalLink(link) else { throw PortableLesson.Problem.invalid }
+      d.videoID = String(url.suffix(11))
+      guard d.streamID != nil else { throw PortableLesson.Problem.invalid }
+    } else {
+      d.videoID = nil
+    }
+    d.video = d.videoID != nil
+    try d.write()
+    reload()
+    open(d)
+  }
+
   func importLesson(_ file: PortableLesson) throws {
+    // Reopening the same score should not fill the library with duplicate imports.
+    // Compare the current copy, so that local edits are never overwritten.
+    let candidates = library.filter {
+      $0.isPortableImport && $0.title == file.title && $0.artist == file.artist
+        && $0.streamID == file.videoID && $0.duration == file.score.duration
+    }
+    if !candidates.isEmpty {
+      let incoming = try file.encoded()
+      for saved in candidates {
+        let current = PortableLesson(
+          saved, sync: prefs.array(forKey: saved.id + "sync") as? [[Double]] ?? [],
+          delay: prefs.double(forKey: saved.id + "delay"), includeText: true)
+        if (try? current.encoded()) == incoming {
+          if welcoming { finishWelcome() }
+          open(saved)
+          return
+        }
+      }
+    }
     let d = try file.lesson()
     try d.write()
     prefs.set(file.score.sync, forKey: d.id + "sync")
     prefs.set(file.score.delay, forKey: d.id + "delay")
     reload()
+    if welcoming { finishWelcome() }
     open(d)
+  }
+
+  @discardableResult
+  func openLessonFiles(_ urls: [URL]) -> Bool {
+    let files = urls.filter(PortableLesson.accepts)
+    guard !files.isEmpty else { return false }
+    guard panel == nil else {
+      let alert = NSAlert()
+      alert.messageText = "Close the current sheet before opening a lesson."
+      alert.runModal()
+      return false
+    }
+    var failures = [String]()
+    for url in files {
+      let scoped = url.startAccessingSecurityScopedResource()
+      defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+      do { try importLesson(PortableLesson.read(url)) }
+      catch { failures.append(url.lastPathComponent + " — " + error.localizedDescription) }
+    }
+    if !failures.isEmpty {
+      let alert = NSAlert()
+      alert.messageText = "Could not open \(failures.count == 1 ? "this lesson" : "these lessons")."
+      alert.informativeText = failures.prefix(5).joined(separator: "\n")
+      alert.runModal()
+    }
+    return failures.count < files.count
   }
 
   func chooseLessonFile() {
     pause()
     let panel = NSOpenPanel()
-    panel.allowedContentTypes = [UTType(filenameExtension: "glesson") ?? .data]
-    panel.message = "Open a .glesson file as a new offline lesson."
-    guard panel.runModal() == .OK, let url = panel.url else { return }
-    do { try importLesson(PortableLesson.read(url)) } catch { NSAlert(error: error).runModal() }
+    panel.allowedContentTypes = PortableLesson.extensions.compactMap { UTType(filenameExtension: $0) }
+    panel.allowsMultipleSelection = true
+    panel.message = "Add a lesson to your library. Linked lessons load the YouTube player."
+    guard panel.runModal() == .OK else { return }
+    openLessonFiles(panel.urls)
   }
 
   func exportLessonFile() {
@@ -168,12 +245,31 @@ extension Studio {
     let include = NSButton(
       checkboxWithTitle: "Include section names and practice notes", target: nil, action: nil)
     include.sizeToFit()
-    panel.accessoryView = include
+    let video = NSButton(
+      checkboxWithTitle: "Include the YouTube video ID (requires Guitar Lessons 0.18 or later)",
+      target: nil, action: nil)
+    video.state = .on
+    if d.streamID != nil {
+      let options = NSStackView(views: [video, include])
+      options.orientation = .vertical
+      options.alignment = .leading
+      options.frame.size = options.fittingSize
+      panel.accessoryView = options
+    } else {
+      panel.accessoryView = include
+    }
     guard panel.runModal() == .OK, let url = panel.url else { return }
     do {
       let file = PortableLesson(
-        d, sync: corrections, delay: offset, includeText: include.state == .on)
+        d, sync: corrections, delay: offset, includeText: include.state == .on,
+        includeVideo: video.state == .on)
       try file.encoded().write(to: url, options: .atomic)
     } catch { NSAlert(error: error).runModal() }
+  }
+}
+
+extension Lesson {
+  var isPortableImport: Bool {
+    mode == "Imported tab" && media.isEmpty && publicID == nil
   }
 }

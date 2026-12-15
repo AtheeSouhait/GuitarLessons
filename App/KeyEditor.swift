@@ -96,6 +96,10 @@ struct SettingsPanel: View {
       .foregroundStyle(Color.dim).fixedSize(horizontal: false, vertical: true)
       Divider()
       TabFolderSettings()
+      #if canImport(Sparkle)
+        Divider()
+        UpdatePreferences()
+      #endif
       HStack {
         Button("Privacy, Terms and Community") { policies = true }
           .buttonStyle(.link).sheet(isPresented: $policies) { PolicyPanel() }

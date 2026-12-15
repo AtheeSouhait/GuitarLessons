@@ -28,9 +28,19 @@ To use Astra, [create an OpenAI API key](https://platform.openai.com/api-keys). 
 
 The welcome screen appears once after you install this update. To see it again, choose **Help → Welcome to Guitar Lessons**.
 
+## Mac updates
+
+If you have 0.17, replace the app once with the [latest download](https://guitar-lessons.studio/). The distributed app checks daily while open. Choose **Guitar Lessons → Check for Updates…** to check immediately. Use **Settings** to disable daily checks or enable automatic downloads and installation on quit. Finish active work before restarting.
+
+The distributed build uses [Sparkle](https://sparkle-project.org/) to verify signed updates. Local development builds omit the updater so they stay independent of published releases.
+
 ## Portable lessons
 
-Choose **File → Open Lesson File** (Command-O) to import a .glesson file into the library as a new offline tab. Choose **File → Export Lesson File** (Shift-Command-E) to save the score and timing. Section names and practice text require an extra selection. Review the title, artist and other labels before sharing. The file excludes the source recording, URL, identifiers, file paths, keys and usage history. See [lesson files](Website/lessons.md) for the draft format.
+In version 0.18, double-click a .glesson or .glessons file in Finder, or drag one or more files onto the main window. The app opens the last valid lesson. Opening the same file again reuses an identical library copy and preserves any local edits.
+
+Choose **File → Open Lesson File** (Command-O) to add a .glesson file to the library. Version 0.18 loads the YouTube player for linked lessons. Choose **Tab only** to play the score offline. On an older imported tab, choose **Link YouTube…** and paste the original video link. Use **Imported tab → Change video…** to replace or remove the link.
+
+Choose **File → Export Lesson File** (Shift-Command-E) to save the score and timing. Linked lessons include the YouTube video ID by default. Clear that option for privacy or compatibility with version 0.17. Section names and practice text require an extra selection. Review the labels before sharing. The file excludes the recording, private paths, keys and usage history. See [lesson files](Website/lessons.md) for the draft format.
 
 ## Website preview
 
