@@ -23,7 +23,9 @@ Distribution builds use a pinned Sparkle 2 framework. The distribution build che
 build/update/sdk/bin/generate_keys --account com.eranshir.GuitarLessons -p
 ~~~
 
-Increment both the integer build number and the display version for each public release. Write a matching Release/<version>.md. The website release build uses the final stapled disk image to generate and verify appcast.xml. Keep its bytes unchanged. Upload the matching image to the GitHub release before deploying the website. Verify the live feed with `sign_update --account com.eranshir.GuitarLessons --verify appcast.xml` and check for updates from a previous build. A fork needs its own bundle identifier, signing key, feed and download URLs.
+Increment both the integer build number and the display version for each public release. Write a matching `Release/<version>.md`. Put the highlights in the first bullet list with no blank lines between items. The website uses that list on `/release-notes/#v<version>`. Add the version, publication date and headline at the top of `Website/releases.json`. The public build checks that the newest entry matches the download.
+
+The website release build uses the final stapled disk image to generate and verify appcast.xml. Keep its bytes unchanged. Upload the matching image to the GitHub release before deploying the website. Verify the live feed with `sign_update --account com.eranshir.GuitarLessons --verify appcast.xml` and check for updates from a previous build. A fork needs its own bundle identifier, signing key, feed and download URLs.
 
 ## Check the mounted application
 

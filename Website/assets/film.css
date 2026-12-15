@@ -8,12 +8,8 @@
 h1{font-size:clamp(62px,6.5vw,101px);line-height:.99;letter-spacing:-.052em;margin:24px 0 23px}
 em{color:var(--gold);font-weight:400}
 .lede{font-size:clamp(17px,1.38vw,21px);max-width:min(44%,490px);line-height:1.55;letter-spacing:-.25px;color:#e3ded6;text-wrap:pretty}
-.actions,.download,#watch-film,.screen span,.film-top,.after-film:not([hidden]){display:flex;align-items:center}
+.actions,#watch-film,.screen span,.film-top,.after-film:not([hidden]){display:flex;align-items:center}
 .actions{gap:24px;margin-top:33px}
-.download{display:inline-flex;padding:15px 25px;gap:11px;font-size:16px;font-weight:650;letter-spacing:-.25px;color:#1e1206;text-decoration:none;border-radius:90px;background:var(--gold);transition:background .2s,transform .2s}
-.download::before{content:"";width:19px;height:21px;background:currentColor;mask:url(/apple.svg) center / contain no-repeat}
-.download.source::before{display:none}
-.download:hover{color:#140f08;background:#ffca88;transform:translateY(-2px)}
 #watch-film,.screen span{gap:11px;font-size:15px;font-weight:550;letter-spacing:-.15px}
 #watch-film svg,.screen svg{width:34px;height:34px;padding:7px;border:1px solid #fff9;border-radius:50%;fill:currentColor}
 #watch-film:hover,#watch-film:focus-visible{color:var(--gold)}

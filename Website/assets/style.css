@@ -59,3 +59,32 @@ header{flex-wrap:wrap;gap:0;height:106px;padding-top:7px}header nav{order:3;widt
 footer nav{gap:12px 16px;font-size:13px}.developers div{right:-32px;left:auto;transform:none;width:182px}.doc{margin:32px auto 55px}
 }
 @media(max-width:370px){header nav{font-size:11.5px}.brand{font-size:17px}}
+
+.download{display:inline-flex;align-items:center;padding:15px 25px;gap:11px;font-size:16px;font-weight:650;letter-spacing:-.25px;color:#1e1206;text-decoration:none;border-radius:90px;background:var(--gold);transition:background .2s,transform .2s}
+.download::before{content:"";width:19px;height:21px;background:currentColor;mask:url(/apple.svg) center / contain no-repeat}
+.download.source::before{display:none}
+.download:hover{color:#140f08;background:#ffca88;transform:translateY(-2px)}
+.releases{width:min(var(--width),940px)}
+.release-intro,.release-meta{display:flex;align-items:center;flex-wrap:wrap}
+.release-intro{gap:22px;justify-content:space-between}
+.releases>p{font-size:16px;color:var(--soft);margin:20px 0 38px}
+.releases section{display:grid;grid-template-columns:175px 1fr;gap:32px;padding:36px 0 44px;border-top:1px solid var(--line);scroll-margin-top:20px}
+.releases section:target{border-color:var(--gold)}
+.release-meta{gap:5px 12px;align-content:start}
+.release-meta a{font-size:21px;font-weight:650;letter-spacing:-.5px;text-decoration:none}
+.release-meta a:hover{text-decoration:underline}
+.latest{font-size:12px;font-weight:600;background:#ffb1571a;color:var(--gold);padding:2px 10px;border-radius:16px}
+.release-meta time{font-size:14px;color:var(--soft);width:100%}
+.releases h2{margin:0 0 20px;text-wrap:balance;line-height:1.12}
+.releases ul{padding-left:1.1em;margin:0}
+.releases li{padding-left:5px;text-wrap:pretty}
+.releases li+li{margin-top:13px}
+.releases li::marker{color:var(--gold)}
+@media(max-width:780px){
+.releases{font-size:16px}
+.releases section{grid-template-columns:1fr;gap:16px;padding:25px 0 32px}
+.release-meta time{width:auto;margin-left:auto;font-size:13px}
+.releases h2{font-size:29px}
+.releases .download{padding:12px 18px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.download{transition:none}}

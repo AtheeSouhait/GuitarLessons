@@ -46,6 +46,9 @@ class WebsiteTests(unittest.TestCase):
             root = Path(tmp)
             shutil.copytree(ROOT / "Website", root / "Website",
                             ignore=shutil.ignore_patterns(".wrangler", "__pycache__"))
+            (root / "Release").mkdir()
+            for notes in (ROOT / "Release").glob("[0-9]*.md"):
+                shutil.copyfile(notes, root / "Release" / notes.name)
             (root / "Network").mkdir()
             shutil.copyfile(ROOT / "Network/PROTOCOL.md", root / "Network/PROTOCOL.md")
             out = root / "build/Website"
@@ -63,6 +66,19 @@ class WebsiteTests(unittest.TestCase):
             self.assertIn(f'href="/{filename}" download>Download for Mac', (out / "index.html").read_text())
             self.assertEqual((out / "index.html").read_text().count('href="/' + filename + '" download'), 3)
             self.assertEqual((out / filename).read_bytes(), b"fixture")
+            releases = (out / "release-notes/index.html").read_text()
+            self.assertIn(f'href="/{filename}" download', releases)
+            entries = json.loads((ROOT / "Website/releases.json").read_text())
+            self.assertEqual(releases.count('class="latest"'), 1)
+            self.assertEqual(releases.count('<section id="v'), len(entries))
+            for entry in entries:
+                self.assertIn(f'href="#v{entry["version"]}"', releases)
+                self.assertIn(f'datetime="{entry["date"]}"', releases)
+            self.assertLess(releases.index('id="v0.18"'), releases.index('id="v0.17"'))
+            self.assertIn("Check for Updates", releases)
+            self.assertIn("Link YouTube", releases)
+            self.assertIn('id="update-guitar-lessons"', (out / "support/index.html").read_text())
+            self.assertIn('href="/release-notes/"', (out / "index.html").read_text().split("<footer>")[0])
             self.assertIn(f"/{filename}", (out / "_headers").read_text())
             self.assertIn('id="install"', (out / "support/index.html").read_text())
             (root / "film.mp4").write_bytes(b"preview")
@@ -93,6 +109,7 @@ class WebsiteTests(unittest.TestCase):
             for page in out.rglob("*.html"):
                 text = page.read_text()
                 self.assertNotIn(filename, text)
+                self.assertIn('href="/release-notes/"', text.split("<footer>")[1])
                 self.assertEqual(text.count("<footer><span>created by Eran Shir</span>"), 1)
                 self.assertIn('href="https://github.com/eranshir/GuitarLessons"', text)
                 menu = text.split("<summary>Developers</summary>")[1].split("</details>")[0]

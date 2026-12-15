@@ -8,6 +8,8 @@
 
 ## Update Guitar Lessons
 
+[See what changed in each version](/release-notes/).
+
 If you have version 0.17 or earlier, download the new version here. Quit Guitar Lessons and replace the app in Applications. Your library stays on your Mac.
 
 From version 0.18, choose **Guitar Lessons → Check for Updates…**. If an update is available, follow the prompts to install it. Finish any analysis or edits before restarting. In **Settings**, you can turn daily checks off or let the app download updates and install them when you quit.

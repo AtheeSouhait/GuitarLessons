@@ -5,6 +5,7 @@ import html
 import shutil
 import subprocess
 from package_mac import package
+from releases import release_notes
 
 base = Path(__file__).resolve().parent
 out = base.parent / "build" / "Website"
@@ -56,7 +57,7 @@ if mac:
               "The app has a local signature. Apple has not notarized it. If macOS blocks the app, wait for the notarized build or build the app from source.")
     (out / (filename + ".sha256")).write_text(f"{mac['sha256']}  {filename}\n")
     button = f'<a class="download" href="/{filename}" download>Download for Mac</a>'
-    details = f'<p class="fine">Free · macOS {mac["minimum"]}+ · Apple silicon · {mac["size"]} · <a href="/support/#install">{setup}</a></p>'
+    details = f'<p class="fine">Free · macOS {mac["minimum"]}+ · Apple silicon · {mac["size"]} · <a href="/support/#install">{setup}</a> · <a href="/release-notes/">Release notes</a></p>'
     instructions = f"""## Install
 
 [Download Guitar Lessons {mac['version']} for Mac](/{filename}) · {mac['size']} · [SHA-256 checksum](/{filename}.sha256)
@@ -110,7 +111,7 @@ telegram = """<a class="telegram" href="https://t.me/+XlhBFs3GJyk5NmM0" target="
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7 3L21 3Zm0 0-4 18-7-7.5V19l3.25-2"/></svg>
 Join us on Telegram <span aria-hidden="true">↗</span></a>"""
 
-def page(path, name, body):
+def page(path, name, body, description=None):
     body = body.replace("<!-- TELEGRAM -->", telegram)
     target = out / path
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -118,10 +119,12 @@ def page(path, name, body):
     if path == "index.html":
         extra = '<script src="/metrics.js" defer></script>'
         extra += '<link rel="stylesheet" href="/film.css"><script src="/film.js" defer></script>'
+    description = description or ("Turn a song clip into a guitar lesson on your Mac with Astra 6.3. "
+                                  "Get timed tabs and fingering, share lessons with other players and explore the open source code.")
     target.write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(name)} · Guitar Lessons</title><link rel="icon" href="/icon.png">
-<meta name="description" content="Turn a song clip into a guitar lesson on your Mac with Astra 6.3. Get timed tabs and fingering, share lessons with other players and explore the open source code.">
+<meta name="description" content="{html.escape(description)}">
 <link rel="stylesheet" href="/style.css"><script defer src="/navigation.js"></script>{extra}</head><body>
 <header><a class="brand" href="/"><img alt="" width="43" height="43" src="/icon.png">Guitar Lessons</a>
 <nav aria-label="Main"><a href="/#how">How it works</a><a href="/community/">Community</a><details class="developers">
@@ -132,11 +135,14 @@ def page(path, name, body):
 <a class="repo" href="https://github.com/eranshir/GuitarLessons" target="_blank" rel="noopener noreferrer">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .4a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.28c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.09-.73.09-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.8 1.31 3.49 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.46-1.34-5.46-5.95 0-1.31.47-2.39 1.24-3.23-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.47 11.47 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.92 1.24 3.23 0 4.62-2.81 5.64-5.48 5.94.43.38.81 1.11.81 2.24v3.33c0 .32.22.7.83.58A12 12 0 0 0 12 .4Z"/></svg>GitHub <span aria-hidden="true">↗</span></a></header>
 <main>{body}</main>
-<footer><span>created by Eran Shir</span><nav aria-label="More"><a href="https://github.com/eranshir/GuitarLessons" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/developers/protocol/v1/">Protocol</a><a href="/community/">Community</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></footer>
+<footer><span>created by Eran Shir</span><nav aria-label="More"><a href="https://github.com/eranshir/GuitarLessons" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/developers/protocol/v1/">Protocol</a><a href="/community/">Community</a><a href="/release-notes/">Release notes</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></footer>
 </body></html>""")
 
 home = (base / "home.html").read_text().replace("<!-- MAC_DOWNLOAD -->", button)
 page("index.html", "Learn guitar with Astra 6.3", home.replace("<!-- MAC_DETAILS -->", details))
+page("release-notes/index.html", "Release notes",
+     release_notes(button, mac["version"] if args.github_release else None),
+     "See what changed in each version of Guitar Lessons for Mac and download the latest release.")
 for route, file, name in (
     ("support","support.md","Support"),("privacy","privacy.md","Privacy policy"),
     ("terms","terms.md","Terms of service"),("community","community.md","Community"),
